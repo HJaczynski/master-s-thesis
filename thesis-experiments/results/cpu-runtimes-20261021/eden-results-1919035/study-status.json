@@ -1,0 +1,6 @@
+{
+  "cpu-yolo26n-640": "passed",
+  "cpu-yolo11n-640": "passed",
+  "cpu-ssdlite320": "passed",
+  "cpu-yolo26s-640": "passed"
+}

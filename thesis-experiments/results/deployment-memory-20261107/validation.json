@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "job_id": "1938987",
+  "workers": 21,
+  "parity_frame_model_pairs": 896,
+  "measured_frames_per_worker": 384,
+  "snapshot_sha256": "3487241ce86784362846eea43a6c550fbbb3d80d39c3824e93bc13c5f9d21384",
+  "peak_definition": "largest recorded value of raw ru_maxrss, sampled VmRSS/VmHWM, and phase VmHWM; retain raw methods separately",
+  "max_observed_peak_spread_percent": 0.10194464213583643,
+  "max_pass_end_growth_MiB": 0.671875,
+  "max_sample_interval_s": 0.02610002737492323,
+  "no_forbidden_imports": true,
+  "model_hashes_match_frozen_audit": true,
+  "all_gates_passed": true,
+  "raw_samples_reproduced": true
+}

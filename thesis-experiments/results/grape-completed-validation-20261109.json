@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "arms": 8,
+  "workers": 24,
+  "model_files": 16,
+  "max_observed_peak_spread_percent": 0.36776997659645605,
+  "max_pass_end_growth_MiB": 0.0859375,
+  "max_sampling_gap_ms": 26.426291093230247,
+  "precision": {
+    "yolo26n-640-fp32": {
+      "compute_layers": 106,
+      "compute_int8_layers": 0,
+      "compute_bf16_layers": 0
+    },
+    "yolo26n-640-int8": {
+      "compute_layers": 106,
+      "compute_int8_layers": 102,
+      "compute_bf16_layers": 0
+    },
+    "yolo26n-1280-fp32": {
+      "compute_layers": 106,
+      "compute_int8_layers": 0,
+      "compute_bf16_layers": 0
+    },
+    "yolo26n-1280-int8": {
+      "compute_layers": 106,
+      "compute_int8_layers": 102,
+      "compute_bf16_layers": 0
+    },
+    "yolo26s-640-fp32": {
+      "compute_layers": 106,
+      "compute_int8_layers": 0,
+      "compute_bf16_layers": 0
+    },
+    "yolo26s-640-int8": {
+      "compute_layers": 106,
+      "compute_int8_layers": 102,
+      "compute_bf16_layers": 0
+    },
+    "yolo26s-1280-fp32": {
+      "compute_layers": 106,
+      "compute_int8_layers": 0,
+      "compute_bf16_layers": 0
+    },
+    "yolo26s-1280-int8": {
+      "compute_layers": 106,
+      "compute_int8_layers": 102,
+      "compute_bf16_layers": 0
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "snapshot_sha256": "59e0a3131cc693c899b678b95f87153f791895db118fb9a19ebceff2d67e8d6a",
+  "collected_at_utc": "2026-11-07T13:31:32.230109+00:00",
+  "manifest_arms": 49,
+  "unique_model_files_verified": 42,
+  "unique_cpu_IR_pairs": 19,
+  "unique_gpu_engines": 4,
+  "final_timing_groups": 94,
+  "production_receipts": 470,
+  "excluded_pilot_stages": [
+    "cpu|cpu/yolo26n/bf16/none|1|pilot",
+    "cpu|cpu/yolo26n/bf16/none|4|pilot",
+    "cpu|cpu/yolo26n/int8-mixed/avx2vnni|4|pilot"
+  ],
+  "source_checks": {
+    "final_timing_20261104/final_timing.py": {
+      "remote_sha256": "e59249637a508c86347ce9975b71fe18b3b89db2d7b98b2269b5554785c47837",
+      "local_text_matches": true
+    },
+    "small_detectors_20261018/models.py": {
+      "remote_sha256": "6d32bac68063466998d2260edec0a48d0419fc3aa0bb31c00ee3e439e755458e",
+      "local_text_matches": true
+    },
+    "small_detectors_20261018/run.py": {
+      "remote_sha256": "91d7387719a3dafea836b25b9af5de1bd7312d713fb5911c85281bef496e3eef",
+      "local_text_matches": true
+    },
+    "cpu_runtimes_20261021/ov_backend.py": {
+      "remote_sha256": "3fd43d3ea411ce2737a33375d7e5da897b773cab831ef9b163e31963e07a132b",
+      "local_text_matches": true
+    }
+  },
+  "cpu_benchmark_median_peak_RSS_range_MiB": [
+    1290.45703125,
+    1369.85546875
+  ],
+  "prepared_tensor_cache_bytes": 629145600,
+  "prepared_tensor_cache_MiB": 600.0,
+  "isolated_streaming_memory_available": false
+}

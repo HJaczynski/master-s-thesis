@@ -1,0 +1,1050 @@
+{
+  "status": "passed",
+  "case": {
+    "id": "cpu-yolo26s-640",
+    "model": "yolo26s",
+    "target": "cpu",
+    "size": 640,
+    "family": "yolo",
+    "source_case": "gpu-yolo26s-640",
+    "source_accuracy": "accuracy-onnx-4"
+  },
+  "results": [
+    {
+      "arm": "ort-fp32",
+      "threads": 1,
+      "runtime": "onnxruntime",
+      "hint": null,
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5593083591233466,
+        "AP50": 0.7234623692802766,
+        "AP75": 0.605695590131065,
+        "APsmall": 0.30743565054519983,
+        "APmedium": 0.622095567070422,
+        "APlarge": 0.7931427967003833,
+        "AR1": 0.39461764138171285,
+        "AR10": 0.6401786018575606,
+        "AR100": 0.6809431969879527,
+        "ARsmall": 0.4406798860989451,
+        "ARmedium": 0.7473307612092689,
+        "ARlarge": 0.8794834420164696
+      },
+      "bytes": 38309031,
+      "median_ms": 165.4073385,
+      "median_round_p95_ms": 166.96898274999998,
+      "round_medians_ms": [
+        165.4073385,
+        165.23038400000002,
+        165.27629100000001,
+        165.5003705,
+        165.75704000000002
+      ],
+      "direct_median_ms": 162.59108700000002,
+      "median_preprocess_ms": 2.377102,
+      "median_network_ms": 162.796043,
+      "median_postprocess_ms": 0.22996100000000003,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 1,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -1.901209523147429e-07,
+        "delta_APsmall_points": 0.0,
+        "latency_ratio": 1.2325772319194905,
+        "size_ratio": 0.9957474452362741,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ov-fp32",
+      "threads": 1,
+      "runtime": "openvino",
+      "hint": "f32",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5593083610245562,
+        "AP50": 0.7234623692802766,
+        "AP75": 0.605695590131065,
+        "APsmall": 0.30743565054519983,
+        "APmedium": 0.622095567070422,
+        "APlarge": 0.7931427967003833,
+        "AR1": 0.39461764138171285,
+        "AR10": 0.6401786018575606,
+        "AR100": 0.6809431969879527,
+        "ARsmall": 0.4406798860989451,
+        "ARmedium": 0.7473307612092689,
+        "ARlarge": 0.8794834420164696
+      },
+      "bytes": 38472638,
+      "runtime_evidence": {
+        "layers": 727,
+        "compute_layers": 106,
+        "compute_int8_layers": 0,
+        "compute_bf16_layers": 0,
+        "compute_amx_primitives": 0,
+        "compute_by_precision": {
+          "Convolution:f32": 102,
+          "MatMul:f32": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_1x1_f32": 55,
+          "brgconv_avx512_dw_f32": 8,
+          "brgconv_avx512_f32": 39,
+          "brgemm_avx512_f32": 4
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "1",
+        "INFERENCE_PRECISION_HINT": "<Type: 'float32'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 134.196328,
+      "median_round_p95_ms": 135.4478384,
+      "round_medians_ms": [
+        134.196328,
+        133.91073849999998,
+        134.551823,
+        134.039457,
+        134.237833
+      ],
+      "direct_median_ms": 131.370845,
+      "median_preprocess_ms": 2.5580404999999997,
+      "median_network_ms": 131.366439,
+      "median_postprocess_ms": 0.213928,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 1,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": 1.901209523147429e-07,
+        "delta_APsmall_points": 0.0,
+        "latency_ratio": 0.8113081875143042,
+        "size_ratio": 1.0042707162183246,
+        "meets_practical_speed_target": true
+      }
+    },
+    {
+      "arm": "ov-bf16",
+      "threads": 1,
+      "runtime": "openvino",
+      "hint": "bf16",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5600423266959011,
+        "AP50": 0.7237159279213997,
+        "AP75": 0.6066159919204467,
+        "APsmall": 0.3078715665078411,
+        "APmedium": 0.623857538898005,
+        "APlarge": 0.7921914183082823,
+        "AR1": 0.39474867282831577,
+        "AR10": 0.640396697986005,
+        "AR100": 0.6814183680086967,
+        "ARsmall": 0.4388134068977876,
+        "ARmedium": 0.7490361946932609,
+        "ARlarge": 0.8807278811000503
+      },
+      "bytes": 38472638,
+      "runtime_evidence": {
+        "layers": 829,
+        "compute_layers": 106,
+        "compute_int8_layers": 0,
+        "compute_bf16_layers": 106,
+        "compute_amx_primitives": 98,
+        "compute_by_precision": {
+          "Convolution:bf16": 102,
+          "MatMul:bf16": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_bf16": 55,
+          "brgconv_avx512_amx_bf16": 39,
+          "brgconv_avx512_dw_bf16": 8,
+          "brgemm_avx512_amx_bf16": 4
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "1",
+        "INFERENCE_PRECISION_HINT": "<Type: 'bfloat16'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 43.305359499999994,
+      "median_round_p95_ms": 44.5736816,
+      "round_medians_ms": [
+        43.387899000000004,
+        43.727765500000004,
+        43.272026,
+        43.2520805,
+        43.305359499999994
+      ],
+      "direct_median_ms": 40.476289,
+      "median_preprocess_ms": 2.5955575,
+      "median_network_ms": 40.4494805,
+      "median_postprocess_ms": 0.20142749999999998,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 1,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": 0.07339675725545058,
+        "delta_APsmall_points": 0.04359159626412534,
+        "latency_ratio": 0.2618103881769429,
+        "size_ratio": 1.0042707162183246,
+        "meets_practical_speed_target": true
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": 0.07339656713449827,
+        "delta_APsmall_points": 0.04359159626412534,
+        "latency_ratio": 0.32270152354690357,
+        "size_ratio": 1.0,
+        "meets_practical_speed_target": true
+      }
+    },
+    {
+      "arm": "ov-int8",
+      "threads": 1,
+      "runtime": "openvino",
+      "hint": "f32",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.550155359453967,
+        "AP50": 0.721068724514644,
+        "AP75": 0.5967679049445603,
+        "APsmall": 0.2893156351621177,
+        "APmedium": 0.6151280105919877,
+        "APlarge": 0.7809724244222375,
+        "AR1": 0.3899339284655394,
+        "AR10": 0.6300567439407122,
+        "AR100": 0.6698477600897494,
+        "ARsmall": 0.419077262946749,
+        "ARmedium": 0.7398690911147814,
+        "ARlarge": 0.8699791318716124
+      },
+      "bytes": 10504901,
+      "runtime_evidence": {
+        "layers": 734,
+        "compute_layers": 106,
+        "compute_int8_layers": 102,
+        "compute_bf16_layers": 0,
+        "compute_amx_primitives": 94,
+        "compute_by_precision": {
+          "Convolution:i8": 2,
+          "Convolution:u8": 100,
+          "MatMul:f32": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_I8": 52,
+          "brgconv_avx512_amx_I8": 39,
+          "brgconv_avx512_dw_I8": 3,
+          "brgconv_avx512_dw_f32": 2,
+          "brgemm_avx512_f32": 4,
+          "jit_avx512_I8": 3,
+          "jit_avx512_amx_1x1_I8": 3
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "1",
+        "INFERENCE_PRECISION_HINT": "<Type: 'float32'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 46.1972715,
+      "median_round_p95_ms": 47.50394475,
+      "round_medians_ms": [
+        46.171884500000004,
+        46.213451500000005,
+        46.103621,
+        46.200996,
+        46.1972715
+      ],
+      "direct_median_ms": 43.286039,
+      "median_preprocess_ms": 2.5666365,
+      "median_network_ms": 43.377061,
+      "median_postprocess_ms": 0.2096965,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 1,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": -0.9152999669379658,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.2792939655455492,
+        "size_ratio": 0.2742147406443144,
+        "meets_practical_speed_target": false
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -0.9153001570589181,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.34425138294395063,
+        "size_ratio": 0.2730486274427036,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ov-int8-bf16",
+      "threads": 1,
+      "runtime": "openvino",
+      "hint": "bf16",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5501038430381074,
+        "AP50": 0.7215524663219606,
+        "AP75": 0.5973808726500397,
+        "APsmall": 0.29191159656606425,
+        "APmedium": 0.6146302780046127,
+        "APlarge": 0.7801771635839746,
+        "AR1": 0.39053745722646455,
+        "AR10": 0.6328243570669981,
+        "AR100": 0.6723580834966577,
+        "ARsmall": 0.4196333333923525,
+        "ARmedium": 0.7402579020897145,
+        "ARlarge": 0.8663538444373536
+      },
+      "bytes": 10504901,
+      "runtime_evidence": {
+        "layers": 734,
+        "compute_layers": 106,
+        "compute_int8_layers": 100,
+        "compute_bf16_layers": 2,
+        "compute_amx_primitives": 96,
+        "compute_by_precision": {
+          "Convolution:f32": 2,
+          "Convolution:u8": 100,
+          "MatMul:bf16": 2,
+          "MatMul:f32": 2
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_I8": 52,
+          "brgconv_avx512_amx_I8": 39,
+          "brgconv_avx512_dw_I8": 3,
+          "brgconv_avx512_dw_f32": 2,
+          "brgemm_avx512_amx_bf16": 2,
+          "brgemm_avx512_f32": 2,
+          "jit_avx512_I8": 3,
+          "jit_avx512_amx_1x1_I8": 3
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "1",
+        "INFERENCE_PRECISION_HINT": "<Type: 'bfloat16'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 45.5076465,
+      "median_round_p95_ms": 46.642352249999995,
+      "round_medians_ms": [
+        45.50873,
+        45.5076465,
+        45.533568,
+        45.3571575,
+        45.415926999999996
+      ],
+      "direct_median_ms": 42.606741,
+      "median_preprocess_ms": 2.535465,
+      "median_network_ms": 42.7073325,
+      "median_postprocess_ms": 0.214417,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 1,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": -0.92045160852392,
+        "delta_APsmall_points": -1.5524053979135588,
+        "latency_ratio": 0.2751247128010587,
+        "size_ratio": 0.2742147406443144,
+        "meets_practical_speed_target": false
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -0.9204517986448724,
+        "delta_APsmall_points": -1.5524053979135588,
+        "latency_ratio": 0.3391124569369737,
+        "size_ratio": 0.2730486274427036,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ov-int8-all",
+      "threads": 1,
+      "runtime": "openvino",
+      "hint": "f32",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.550155359453967,
+        "AP50": 0.721068724514644,
+        "AP75": 0.5967679049445603,
+        "APsmall": 0.2893156351621177,
+        "APmedium": 0.6151280105919877,
+        "APlarge": 0.7809724244222375,
+        "AR1": 0.3899339284655394,
+        "AR10": 0.6300567439407122,
+        "AR100": 0.6698477600897494,
+        "ARsmall": 0.419077262946749,
+        "ARmedium": 0.7398690911147814,
+        "ARlarge": 0.8699791318716124
+      },
+      "bytes": 10504709,
+      "runtime_evidence": {
+        "layers": 734,
+        "compute_layers": 106,
+        "compute_int8_layers": 102,
+        "compute_bf16_layers": 0,
+        "compute_amx_primitives": 94,
+        "compute_by_precision": {
+          "Convolution:i8": 2,
+          "Convolution:u8": 100,
+          "MatMul:f32": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_I8": 52,
+          "brgconv_avx512_amx_I8": 39,
+          "brgconv_avx512_dw_I8": 3,
+          "brgconv_avx512_dw_f32": 2,
+          "brgemm_avx512_f32": 4,
+          "jit_avx512_I8": 3,
+          "jit_avx512_amx_1x1_I8": 3
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "1",
+        "INFERENCE_PRECISION_HINT": "<Type: 'float32'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 46.125598999999994,
+      "median_round_p95_ms": 47.407470849999996,
+      "round_medians_ms": [
+        46.2575415,
+        46.279118499999996,
+        46.1064505,
+        46.124393,
+        46.125598999999994
+      ],
+      "direct_median_ms": 43.2741495,
+      "median_preprocess_ms": 2.5403219999999997,
+      "median_network_ms": 43.348611500000004,
+      "median_postprocess_ms": 0.21031,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 1,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": -0.9152999669379658,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.2788606564756496,
+        "size_ratio": 0.2742097287712654,
+        "meets_practical_speed_target": false
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -0.9153001570589181,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.3437172960500081,
+        "size_ratio": 0.2730436368829192,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ort-fp32",
+      "threads": 4,
+      "runtime": "onnxruntime",
+      "hint": null,
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5593083591233466,
+        "AP50": 0.7234623692802766,
+        "AP75": 0.605695590131065,
+        "APsmall": 0.30743565054519983,
+        "APmedium": 0.622095567070422,
+        "APlarge": 0.7931427967003833,
+        "AR1": 0.39461764138171285,
+        "AR10": 0.6401786018575606,
+        "AR100": 0.6809431969879527,
+        "ARsmall": 0.4406798860989451,
+        "ARmedium": 0.7473307612092689,
+        "ARlarge": 0.8794834420164696
+      },
+      "bytes": 38309031,
+      "median_ms": 53.688049,
+      "median_round_p95_ms": 55.651571999999994,
+      "round_medians_ms": [
+        53.688049,
+        53.6982935,
+        53.446986499999994,
+        53.846317,
+        53.1964565
+      ],
+      "direct_median_ms": 50.343731,
+      "median_preprocess_ms": 2.766484,
+      "median_network_ms": 50.586211,
+      "median_postprocess_ms": 0.26667,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 4,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -1.901209523147429e-07,
+        "delta_APsmall_points": 0.0,
+        "latency_ratio": 1.2143102789276397,
+        "size_ratio": 0.9957474452362741,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ov-fp32",
+      "threads": 4,
+      "runtime": "openvino",
+      "hint": "f32",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5593083610245562,
+        "AP50": 0.7234623692802766,
+        "AP75": 0.605695590131065,
+        "APsmall": 0.30743565054519983,
+        "APmedium": 0.622095567070422,
+        "APlarge": 0.7931427967003833,
+        "AR1": 0.39461764138171285,
+        "AR10": 0.6401786018575606,
+        "AR100": 0.6809431969879527,
+        "ARsmall": 0.4406798860989451,
+        "ARmedium": 0.7473307612092689,
+        "ARlarge": 0.8794834420164696
+      },
+      "bytes": 38472638,
+      "runtime_evidence": {
+        "layers": 727,
+        "compute_layers": 106,
+        "compute_int8_layers": 0,
+        "compute_bf16_layers": 0,
+        "compute_amx_primitives": 0,
+        "compute_by_precision": {
+          "Convolution:f32": 102,
+          "MatMul:f32": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_1x1_f32": 55,
+          "brgconv_avx512_dw_f32": 8,
+          "brgconv_avx512_f32": 39,
+          "brgemm_avx512_f32": 4
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "4",
+        "INFERENCE_PRECISION_HINT": "<Type: 'float32'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 44.212793000000005,
+      "median_round_p95_ms": 45.6117541,
+      "round_medians_ms": [
+        44.4271685,
+        44.212793000000005,
+        44.096186,
+        44.129151500000006,
+        44.221159
+      ],
+      "direct_median_ms": 40.4338525,
+      "median_preprocess_ms": 3.17307,
+      "median_network_ms": 40.701373000000004,
+      "median_postprocess_ms": 0.23547099999999999,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 4,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": 1.901209523147429e-07,
+        "delta_APsmall_points": 0.0,
+        "latency_ratio": 0.8235127523445676,
+        "size_ratio": 1.0042707162183246,
+        "meets_practical_speed_target": true
+      }
+    },
+    {
+      "arm": "ov-bf16",
+      "threads": 4,
+      "runtime": "openvino",
+      "hint": "bf16",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5600423266959011,
+        "AP50": 0.7237159279213997,
+        "AP75": 0.6066159919204467,
+        "APsmall": 0.3078715665078411,
+        "APmedium": 0.623857538898005,
+        "APlarge": 0.7921914183082823,
+        "AR1": 0.39474867282831577,
+        "AR10": 0.640396697986005,
+        "AR100": 0.6814183680086967,
+        "ARsmall": 0.4388134068977876,
+        "ARmedium": 0.7490361946932609,
+        "ARlarge": 0.8807278811000503
+      },
+      "bytes": 38472638,
+      "runtime_evidence": {
+        "layers": 829,
+        "compute_layers": 106,
+        "compute_int8_layers": 0,
+        "compute_bf16_layers": 106,
+        "compute_amx_primitives": 98,
+        "compute_by_precision": {
+          "Convolution:bf16": 102,
+          "MatMul:bf16": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_bf16": 55,
+          "brgconv_avx512_amx_bf16": 39,
+          "brgconv_avx512_dw_bf16": 8,
+          "brgemm_avx512_amx_bf16": 4
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "4",
+        "INFERENCE_PRECISION_HINT": "<Type: 'bfloat16'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 16.5799825,
+      "median_round_p95_ms": 17.8152485,
+      "round_medians_ms": [
+        16.592633,
+        16.5249125,
+        16.4670865,
+        16.6386865,
+        16.5799825
+      ],
+      "direct_median_ms": 13.649863,
+      "median_preprocess_ms": 2.3368195,
+      "median_network_ms": 14.018369499999999,
+      "median_postprocess_ms": 0.1942265,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 4,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": 0.07339675725545058,
+        "delta_APsmall_points": 0.04359159626412534,
+        "latency_ratio": 0.30882073028952867,
+        "size_ratio": 1.0042707162183246,
+        "meets_practical_speed_target": true
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": 0.07339656713449827,
+        "delta_APsmall_points": 0.04359159626412534,
+        "latency_ratio": 0.37500418713651495,
+        "size_ratio": 1.0,
+        "meets_practical_speed_target": true
+      }
+    },
+    {
+      "arm": "ov-int8",
+      "threads": 4,
+      "runtime": "openvino",
+      "hint": "f32",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.550155359453967,
+        "AP50": 0.721068724514644,
+        "AP75": 0.5967679049445603,
+        "APsmall": 0.2893156351621177,
+        "APmedium": 0.6151280105919877,
+        "APlarge": 0.7809724244222375,
+        "AR1": 0.3899339284655394,
+        "AR10": 0.6300567439407122,
+        "AR100": 0.6698477600897494,
+        "ARsmall": 0.419077262946749,
+        "ARmedium": 0.7398690911147814,
+        "ARlarge": 0.8699791318716124
+      },
+      "bytes": 10504901,
+      "runtime_evidence": {
+        "layers": 734,
+        "compute_layers": 106,
+        "compute_int8_layers": 102,
+        "compute_bf16_layers": 0,
+        "compute_amx_primitives": 94,
+        "compute_by_precision": {
+          "Convolution:i8": 2,
+          "Convolution:u8": 100,
+          "MatMul:f32": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_I8": 52,
+          "brgconv_avx512_amx_I8": 39,
+          "brgconv_avx512_dw_I8": 3,
+          "brgconv_avx512_dw_f32": 2,
+          "brgemm_avx512_f32": 4,
+          "jit_avx512_I8": 3,
+          "jit_avx512_amx_1x1_I8": 3
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "4",
+        "INFERENCE_PRECISION_HINT": "<Type: 'float32'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 21.319809,
+      "median_round_p95_ms": 22.6539981,
+      "round_medians_ms": [
+        21.0426305,
+        21.321223000000003,
+        21.251177,
+        21.319809,
+        21.536895
+      ],
+      "direct_median_ms": 17.767906500000002,
+      "median_preprocess_ms": 2.8872125,
+      "median_network_ms": 18.153048,
+      "median_postprocess_ms": 0.22745549999999998,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 4,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": -0.9152999669379658,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.39710530364029434,
+        "size_ratio": 0.2742147406443144,
+        "meets_practical_speed_target": false
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -0.9153001570589181,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.4822090520270908,
+        "size_ratio": 0.2730486274427036,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ov-int8-bf16",
+      "threads": 4,
+      "runtime": "openvino",
+      "hint": "bf16",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.5501038430381074,
+        "AP50": 0.7215524663219606,
+        "AP75": 0.5973808726500397,
+        "APsmall": 0.29191159656606425,
+        "APmedium": 0.6146302780046127,
+        "APlarge": 0.7801771635839746,
+        "AR1": 0.39053745722646455,
+        "AR10": 0.6328243570669981,
+        "AR100": 0.6723580834966577,
+        "ARsmall": 0.4196333333923525,
+        "ARmedium": 0.7402579020897145,
+        "ARlarge": 0.8663538444373536
+      },
+      "bytes": 10504901,
+      "runtime_evidence": {
+        "layers": 734,
+        "compute_layers": 106,
+        "compute_int8_layers": 100,
+        "compute_bf16_layers": 2,
+        "compute_amx_primitives": 96,
+        "compute_by_precision": {
+          "Convolution:f32": 2,
+          "Convolution:u8": 100,
+          "MatMul:bf16": 2,
+          "MatMul:f32": 2
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_I8": 52,
+          "brgconv_avx512_amx_I8": 39,
+          "brgconv_avx512_dw_I8": 3,
+          "brgconv_avx512_dw_f32": 2,
+          "brgemm_avx512_amx_bf16": 2,
+          "brgemm_avx512_f32": 2,
+          "jit_avx512_I8": 3,
+          "jit_avx512_amx_1x1_I8": 3
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "4",
+        "INFERENCE_PRECISION_HINT": "<Type: 'bfloat16'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 21.481485499999998,
+      "median_round_p95_ms": 22.77596045,
+      "round_medians_ms": [
+        21.423161,
+        21.481485499999998,
+        21.4724925,
+        21.633461500000003,
+        21.626284
+      ],
+      "direct_median_ms": 17.951317500000002,
+      "median_preprocess_ms": 2.861578,
+      "median_network_ms": 18.3612775,
+      "median_postprocess_ms": 0.234992,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 4,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": -0.92045160852392,
+        "delta_APsmall_points": -1.5524053979135588,
+        "latency_ratio": 0.40011670940026145,
+        "size_ratio": 0.2742147406443144,
+        "meets_practical_speed_target": false
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -0.9204517986448724,
+        "delta_APsmall_points": -1.5524053979135588,
+        "latency_ratio": 0.48586583299544084,
+        "size_ratio": 0.2730486274427036,
+        "meets_practical_speed_target": false
+      }
+    },
+    {
+      "arm": "ov-int8-all",
+      "threads": 4,
+      "runtime": "openvino",
+      "hint": "f32",
+      "status": "passed",
+      "accuracy": {
+        "AP": 0.550155359453967,
+        "AP50": 0.721068724514644,
+        "AP75": 0.5967679049445603,
+        "APsmall": 0.2893156351621177,
+        "APmedium": 0.6151280105919877,
+        "APlarge": 0.7809724244222375,
+        "AR1": 0.3899339284655394,
+        "AR10": 0.6300567439407122,
+        "AR100": 0.6698477600897494,
+        "ARsmall": 0.419077262946749,
+        "ARmedium": 0.7398690911147814,
+        "ARlarge": 0.8699791318716124
+      },
+      "bytes": 10504709,
+      "runtime_evidence": {
+        "layers": 734,
+        "compute_layers": 106,
+        "compute_int8_layers": 102,
+        "compute_bf16_layers": 0,
+        "compute_amx_primitives": 94,
+        "compute_by_precision": {
+          "Convolution:i8": 2,
+          "Convolution:u8": 100,
+          "MatMul:f32": 4
+        },
+        "compute_primitives": {
+          "brgconv_avx512_amx_1x1_I8": 52,
+          "brgconv_avx512_amx_I8": 39,
+          "brgconv_avx512_dw_I8": 3,
+          "brgconv_avx512_dw_f32": 2,
+          "brgemm_avx512_f32": 4,
+          "jit_avx512_I8": 3,
+          "jit_avx512_amx_1x1_I8": 3
+        }
+      },
+      "compiled": {
+        "PERFORMANCE_HINT": "LATENCY",
+        "NUM_STREAMS": "1",
+        "INFERENCE_NUM_THREADS": "4",
+        "INFERENCE_PRECISION_HINT": "<Type: 'float32'>",
+        "ENABLE_CPU_PINNING": "True",
+        "EXECUTION_MODE_HINT": "ExecutionMode.PERFORMANCE",
+        "SCHEDULING_CORE_TYPE": "SchedulingCoreType.ANY_CORE",
+        "ENABLE_HYPER_THREADING": "False"
+      },
+      "median_ms": 21.325205,
+      "median_round_p95_ms": 22.63029135,
+      "round_medians_ms": [
+        21.3302865,
+        21.307364,
+        21.325205,
+        21.122363,
+        21.404474999999998
+      ],
+      "direct_median_ms": 17.681945,
+      "median_preprocess_ms": 2.88781,
+      "median_network_ms": 18.140359500000002,
+      "median_postprocess_ms": 0.2255365,
+      "hardware": {
+        "host": "stud-3",
+        "platform": "Linux-6.8.0-134-generic-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "affinity": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "model name": "Intel(R) Xeon(R) 6520P",
+        "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req hfi vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities ibpb_exit_to_user",
+        "threads": 4,
+        "job_id": "1919035",
+        "cuda_visible": ""
+      },
+      "comparison_to_ort-fp32": {
+        "delta_AP_points": -0.9152999669379658,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.39720581017946843,
+        "size_ratio": 0.2742097287712654,
+        "meets_practical_speed_target": false
+      },
+      "comparison_to_ov-fp32": {
+        "delta_AP_points": -0.9153001570589181,
+        "delta_APsmall_points": -1.812001538308211,
+        "latency_ratio": 0.4823310981507094,
+        "size_ratio": 0.2730436368829192,
+        "meets_practical_speed_target": false
+      }
+    }
+  ],
+  "AP_units": "accuracy 0-1; deltas in AP points",
+  "timing_scope": "decoded RGB/PIL to COCO-format detections on CPU; includes preprocessing, network and output conversion with per-stage stamps; excludes disk/JPEG decode",
+  "direct_scope": "runtime call with prepared input including output copy (ORT run / OpenVINO infer + output .copy())",
+  "selection": "Exploratory development comparison; no final val2017, no training, no guaranteed positive result"
+}
