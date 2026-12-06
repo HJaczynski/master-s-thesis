@@ -31,6 +31,8 @@ results/*.parquet
 
 .vscode/
 
+/thesis-experiments/reports/
+
 # Distribution / packaging
 .Python
 build/
