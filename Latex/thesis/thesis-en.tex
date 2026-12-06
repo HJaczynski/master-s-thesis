@@ -285,7 +285,7 @@ To address these challenges, researchers develop methods that reduce a model's c
 
 \begin{figure}[H]
     \centering
-        \includegraphics[width=0.85\linewidth]{edge_devices_own.pdf}
+        \includegraphics[width=0.85\linewidth]{edge_devices_own-1.png}
     \caption[Examples of edge devices]{Examples of edge devices, which run models locally with less compute, memory and energy than cloud servers.}
     \label{fig:edge_devices}
 
@@ -314,7 +314,7 @@ This thesis therefore treats right-sizing (choosing a smaller dense model) and d
 
 \begin{figure}[H]
     \centering
-        \includegraphics[width=\linewidth]{img/intro_routes.pdf}
+        \includegraphics[width=\linewidth]{intro_routes-1.png}
     \caption[Three routes to a cheaper object detector]{Three routes to a cheaper object detector, all evaluated on the same processor with the same accuracy and latency protocol. The research questions are introduced in Section~\ref{sec:intro_aim}.}
     \label{fig:intro_routes}
 
@@ -408,7 +408,7 @@ where $\mu \in [0,1)$ controls the influence of past gradients. Figure~\ref{fig:
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth]{sgd_momentum_own.pdf}
+    \includegraphics[width=\linewidth]{sgd_momentum_own-1.png}
     \caption[Gradient descent with and without momentum]{Gradient descent with and without momentum on an elongated quadratic loss, with the same learning rate and number of steps (25). Without momentum the updates oscillate across the narrow valley; momentum damps the oscillation and reaches the minimum (star) sooner.}
     \label{fig:sgd}
 
@@ -515,7 +515,7 @@ Networks are usually trained and stored in 32-bit floating point (FP32). Quantis
 
 \begin{figure}[H]
     \centering
-        \includegraphics[width=0.9\linewidth]{number_formats.pdf}
+        \includegraphics[width=0.9\linewidth]{number_formats-1.png}
     \caption[Bit layout and range of the number formats]{Bit layout and range of the number formats discussed in this thesis. Floating-point formats store a sign, an exponent and a mantissa; INT8 stores an integer that is mapped to a real value by a scale (and a zero-point).}
     \label{fig:number_formats}
 
@@ -853,7 +853,7 @@ Every model that is timed or evaluated on the CPU passes through the same pipeli
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{deploy_pipeline.pdf}
+\includegraphics[width=\linewidth]{deploy_pipeline-1.png}
 \caption[Deployment pipeline for CPU measurements]{Deployment pipeline used for every CPU measurement. Each stage has a gate (dashed boxes). The export tolerance was 0.2 AP (0.5 AP on small objects) on COCO and 1.0 AP for the D-FINE check; the observed differences were far smaller (Chapter~\ref{ch:results}).}
 \label{fig:m_pipeline}
 
@@ -875,7 +875,7 @@ A configuration was measured only if it passed all gates in Figure~\ref{fig:m_pi
 \subsection{Hardware and instruction-set caps}
 \label{sec:m_hardware}
 
-No edge board was available for this thesis. All CPU measurements were made on one node with an Intel Xeon 6520P server processor, which has AVX-512, AVX-512 VNNI and the AMX matrix extension with BF16 and INT8 support~\cite{Nassif2022SapphireRapids}. To approximate an edge-class CPU, two measures were used. First, inference was limited to four physical cores, pinned to fixed cores of one socket (and, on COCO, also to one core). Second, the instruction set available to the inference kernels was capped. The oneDNN and OpenVINO variables \texttt{ONEDNN\_MAX\_CPU\_ISA} and \texttt{OV\_CPU\_MAX\_ISA} were set to the same level, and the cap was accepted only if the compiled graph contained no kernel above that level. Four modes were used on COCO: no cap (AMX available), AVX-512 with VNNI, AVX2 with VNNI, and AVX2 without VNNI. The vineyard studies used no cap and the AVX2-VNNI cap. AVX2 with VNNI is the instruction set of many current low-power x86 processors, so the capped mode is the \emph{edge proxy} of the thesis. It reproduces the instruction set of such a processor, but not its memory system, clock frequency or power limits, so absolute latencies should not be read as edge-device latencies. Table~\ref{tab:m_hardware} lists the hardware and software.
+No edge board was available for this thesis. All CPU measurements were made on one node with an Intel Xeon 6520P server processor, which has AVX-512, AVX-512 VNNI and the AMX matrix extension with BF16 and INT8 support~\cite{Nassif2022SapphireRapids}. To approximate an edge-class CPU, two measures were used. First, inference was limited to four physical cores, pinned to fixed cores of one socket (and, on COCO, also to one core). Second, the instruction set available to the inference kernels was capped. The oneDNN and OpenVINO variables \texttt{ONEDNN\_MAX\_CPU\_ISA} and \texttt{OV\_CPU\_MAX\_ISA} were set to the same level, and the cap was accepted only if the compiled graph contained no kernel above that level. Four modes were used on COCO: no cap (AMX available), AVX-512 with VNNI, AVX2 with VNNI, and AVX2 without VNNI. The vineyard studies used no cap and the AVX2-VNNI cap. AVX2 with VNNI is the instruction set of many current low-power x86 processors, so the capped mode is the \emph{edge proxy} of the thesis. It reproduces the instruction set of such a processor, but not its memory system, clock frequency or power limits, so absolute latencies should not be read as edge-device latencies. Table~\ref{tab:m_hardware} lists the hardware and software. The source code and the way it was run are described in Appendix~1.
 
 \begin{table}[H]
 \centering
@@ -926,7 +926,7 @@ where $(t_n, A_n)$ and $(t_s, A_s)$ are the dense nano and small models measured
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.75\linewidth]{decision_rule.pdf}
+\includegraphics[width=0.75\linewidth]{decision_rule-1.png}
 \caption[Decision rule for compressed models]{Decision rule (schematic). A compressed model is compared with the straight line through the dense nano and small models of its family, measured with the same precision, ISA mode and number of threads, and with the frontier of all dense models of both families in the same configuration. It is classified as above, on or below the line using a margin of $\pm 0.5$ AP.}
 \label{fig:m_decision}
 
@@ -998,7 +998,7 @@ YOLO11s & 45.86 & 45.82 & 45.17 & 44.04 & 15.95 & 19.46 & 31.87 & 42.56 \\
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{coco_dense_latency_formats.pdf}
+\includegraphics[width=\linewidth]{coco_dense_latency_formats-1.png}
 \caption[Latency of the dense COCO models by number format]{End-to-end latency of the four dense COCO models by number format and instruction-set mode (4 threads, values of Table~\ref{tab:r_coco_dense}; the INT8 model under the AVX-512 VNNI cap is added). BF16 is only available with AMX; INT8 accuracy is the same in every mode within 0.12 AP.}
 \label{fig:r_coco_formats}
 
@@ -1561,13 +1561,24 @@ The broader conclusion is that the effectiveness of compression techniques depen
 \thispagestyle{empty}
 
 % -----------------------------  LIST OF APPENDICES ---------------------------
-% \chapter*{List of appendices}
-% \begin{enumerate}
-% \item Appendix 1
-% \item Appendix 2
-% \item In case of no appendices, delete this part.
-% \end{enumerate}
-% \thispagestyle{empty}
+\chapter*{List of appendices}
+\addcontentsline{toc}{chapter}{List of appendices}
+\markboth{List of appendices}{}
+\begin{enumerate}
+\item Source code and experiment results
+\end{enumerate}
+\thispagestyle{empty}
+
+% -----------------------------  APPENDIX 1 ---------------------------
+\chapter*{Appendix 1. Source code and experiment results}
+\addcontentsline{toc}{chapter}{Appendix 1. Source code and experiment results}
+\markboth{Appendix 1. Source code and experiment results}{}
+
+The source code, the configuration files and the result files of all experiments reported in this thesis are available in the repository \url{https://github.com/HJaczynski/master-s-thesis}, in the folder \texttt{thesis-experiments}. The folder \texttt{code} holds the experiment code, the folder \texttt{results} holds the tables, receipts and plots from which the figures and tables of Chapter~\ref{ch:results} were produced, and the folder \texttt{reports} holds the study protocols and result reports. The \texttt{README.md} file at the top of the repository lists, for each package, the section of the thesis it belongs to.
+
+The code is written in Python; the library versions are listed in Table~\ref{tab:m_hardware}. The experiments were not run by one program but as a series of separate runs on the faculty computing cluster. Each study has its own package, named after the study and the date on which it was set up (for example \texttt{p2\_training\_20261023}). A package contains the code of its stages, the Slurm job scripts that ran them, the frozen study parameters (\texttt{protocol.json}, \texttt{settings.json} or \texttt{config.json}) and the SHA-256 checksums of its files at submission time. Later studies reuse the code of earlier ones; for example, the WGISD study runs the pruning code of the COCO study unchanged (Section~\ref{sec:m_pruning}). Most packages also include tests that check the processing steps on a small synthetic dataset and run on an ordinary computer without the cluster.
+
+The code is kept exactly as it was run. The job scripts and settings files therefore contain absolute paths to the author's directories on the cluster: the study folders, the Python environments and the datasets. Before the code is run on another machine, these paths have to be changed to local ones. The datasets, the trained weights and the exported models are not included because of their size and the dataset licences. COCO~\cite{Lin2014COCO}, GrapeMOTS~\cite{ArizaSentis2024GrapeMOTS} and WGISD~\cite{Santos2020WGISD} can be downloaded from their original sources. The COCO subsets used in this thesis are selected again, with the same fixed random seed, by the script \texttt{prepare\_sustained\_data.py}, and the lists of images in the GrapeMOTS and WGISD splits are included in the repository, so all splits can be rebuilt.
 
 
 \end{document}
