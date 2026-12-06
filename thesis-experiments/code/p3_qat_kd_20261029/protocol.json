@@ -1,0 +1,1110 @@
+{
+ "study": "p3-qat-kd-20261029",
+ "purpose": "INT8 quantisation-aware training (NNCF 3.4.0 PyTorch QAT, OpenVINO MIXED preset) with and without KD-A for YOLO26n, YOLO11n and the best pruned+KD-recovered model reckd-yolo26s-p20 (P->KD->Q). Question: does QAT close >= 50% of the PTQ MIXED INT8 accuracy gap (AP or AP-small) on development1000, and is KD-A from the dense FP model better than plain QAT at the same budget? Exported OpenVINO INT8 IRs must have the PTQ MIXED kernel structure, so QAT changes accuracy, not latency; timing (AMX + avx2vnni edge mode) only for useful models.",
+ "p2a": {
+  "package": "p2_training_20261023",
+  "protocol": "runtime copy p2_training_20261023/protocol.json",
+  "recipe": "recipe.ultralytics (SGD nesterov, momentum 0.9, wd 5e-4, batch 64, cosine lrf 0.1, no warm-up, FP32, default augmentation, deterministic)",
+  "kd_arm": "KD-A"
+ },
+ "data": {
+  "train": "pool = adaptation12000 - adaptation-holdout500 (11,500 images; p2c prep/holdout receipt)",
+  "selection": "adaptation-holdout500 AP of the exported OpenVINO INT8 IR (frozen scorer, 4 threads)",
+  "final": "development1000 through the frozen loader and scorer (only for: references, qinit, the selected run per arm)",
+  "calibration": "calibration500 = rows 0..499 of the cpu-deploy-v2 calibration tensor memmap (uint8/255, manifest order) of the family case",
+  "never": "val2017 (final) is never read"
+ },
+ "networks": {
+  "yolo26n": {
+   "model": "yolo26n",
+   "family": "yolo26",
+   "size": 640,
+   "start": {
+    "kind": "weights",
+    "name": "yolo26n"
+   },
+   "teacher": "yolo26n",
+   "reference_case": "cpu-yolo26n-640",
+   "calibration_case": "cpu-yolo26n-640",
+   "ptq_source": "cpu_deploy_v2",
+   "timing_source": {
+    "root": "source_study",
+    "case": "cpu-yolo26n-640",
+    "accuracy": "accuracy-fp32-4"
+   },
+   "reported": {
+    "fp32": {
+     "AP": 48.4,
+     "APsmall": 22.47
+    },
+    "ptq_mixed": {
+     "AP": 47.59,
+     "APsmall": 21.36
+    }
+   }
+  },
+  "yolo11n": {
+   "model": "yolo11n",
+   "family": "yolo11",
+   "size": 640,
+   "start": {
+    "kind": "weights",
+    "name": "yolo11n"
+   },
+   "teacher": "yolo11n",
+   "reference_case": "cpu-yolo11n-640",
+   "calibration_case": "cpu-yolo11n-640",
+   "ptq_source": "cpu_deploy_v2",
+   "timing_source": {
+    "root": "source_study",
+    "case": "cpu-yolo11n-640",
+    "accuracy": "accuracy-fp32-4"
+   },
+   "reported": {
+    "fp32": {
+     "AP": 47.1,
+     "APsmall": 20.64
+    },
+    "ptq_mixed": {
+     "AP": 46.38,
+     "APsmall": 19.88
+    }
+   }
+  },
+  "yolo26s-p20": {
+   "model": "yolo26s",
+   "family": "yolo26",
+   "size": 640,
+   "start": {
+    "kind": "p2c",
+    "case": "reckd-yolo26s-p20-yolo26s-s42",
+    "checkpoint_stage": "train",
+    "graph_stage": "export",
+    "accuracy_stage": "accuracy-onnx-4"
+   },
+   "teacher": "yolo26s",
+   "reference_case": null,
+   "calibration_case": "cpu-yolo26s-640",
+   "ptq_source": "this_study",
+   "timing_source": {
+    "root": "p2c",
+    "case": "reckd-yolo26s-p20-yolo26s-s42",
+    "accuracy": "accuracy-onnx-4"
+   },
+   "reported": {
+    "fp32_ort_p2c": {
+     "AP": 51.48
+    }
+   }
+  }
+ },
+ "quantization": {
+  "library": "nncf 3.4.0 PyTorch backend (function hooks)",
+  "preset": "MIXED",
+  "target_device": "CPU",
+  "subset_size": 500,
+  "fast_bias_correction": true,
+  "fold_batchnorm": true,
+  "head": "one-to-many head only: Detect.fuse() with _end2end=False removes the one2one branch exactly as the deployed end2end=False export does; loss = v8DetectionLoss on o2m",
+  "trace_mode": "eval mode, Detect.dynamic=True (anchors recomputed every call so every traced node gets statistics), Detect.export=False",
+  "ignored_scope": "decode subgraph = forward closure of the anchor-generation nodes (/new_full, /arange, /meshgrid) in the traced NNCF graph; matches OpenVINO PTQ, which places no FakeQuantize in the decode/NMS part",
+  "kernels": "nncf ReferenceQuantizedFunctions (torch-native fake quantisation) on CPU and CUDA: no JIT extension build (compute nodes have no nvcc), no ~/.cache/torch_extensions files",
+  "checkpoint_format": "NNCF models are not picklable: student = (FP start checkpoint path+sha, nncf.torch.get_config JSON, full state_dict .pt); restored with nncf.torch.load_from_config + load_state_dict, reload must reproduce the state hash"
+ },
+ "arms": {
+  "qat": {
+   "kd": null,
+   "description": "QAT control: detection loss only"
+  },
+  "qatkd": {
+   "kd": "KD-A",
+   "description": "QAT + KD-A (P2a arms.KD-A.kd: dhkd on the o2m branch, beta 1, tau 1) from the dense FP teacher of the same network"
+  }
+ },
+ "teachers": {
+  "yolo26n": "untouched official yolo26n FP checkpoint (self-distillation, same as the QAT start)",
+  "yolo11n": "untouched official yolo11n FP checkpoint (self-distillation)",
+  "yolo26s": "untouched official yolo26s FP checkpoint (the dense model of the pruned network; it was also the P2c KD-A recovery teacher)"
+ },
+ "grid": [
+  {
+   "id": "lr1e-5-e3",
+   "lr0": 1e-05,
+   "epochs": 3
+  },
+  {
+   "id": "lr1e-5-e10",
+   "lr0": 1e-05,
+   "epochs": 10
+  },
+  {
+   "id": "lr1e-4-e3",
+   "lr0": 0.0001,
+   "epochs": 3
+  },
+  {
+   "id": "lr1e-4-e10",
+   "lr0": 0.0001,
+   "epochs": 10
+  }
+ ],
+ "recipe": {
+  "seed": 42,
+  "close_mosaic": "equal to epochs (the P2a rule \"no mosaic in the last 10 epochs\" covers the whole run because every QAT run is <= 10 epochs)",
+  "freeze_bn": false,
+  "bn_note": "BatchNorm is folded before quantisation, so there are no BN statistics to freeze",
+  "quantizer_weight_decay": 0.0,
+  "quantizer_wd_note": "NNCF quantizer range parameters are moved to a weight-decay-free parameter group (same LR); network weights keep the P2a weight decay",
+  "ema": "Ultralytics ModelEMA as in P2a; the final-epoch EMA student is the run output (no best.pt, no validation)",
+  "amp": false
+ },
+ "selection": {
+  "per_arm": true,
+  "metric": "AP",
+  "tie_points": 0.1,
+  "tie_break": [
+   "fewer epochs",
+   "lower lr0"
+  ],
+  "rule": "per arm: highest holdout500 AP of the exported INT8 IR; candidates within 0.1 AP of the best are tied; ties -> fewer epochs, then lower LR"
+ },
+ "usefulness": {
+  "closure_min": 0.5,
+  "metrics": [
+   "AP",
+   "APsmall"
+  ],
+  "min_gap_points": 0.05,
+  "definition": "closure_m = (QAT_m - PTQ_m) / (FP32_m - PTQ_m) on development1000 (OV FP32 IR, PTQ MIXED IR, QAT IR; all OV CPU f32 hint, 4 threads). A QAT arm is useful if closure_AP >= 0.5 OR closure_APsmall >= 0.5. If FP32_m - PTQ_m <= 0.05 points the metric is not applicable (no gap).",
+  "kd_effect": "reported: qatkd - qat in AP / AP-small points (dev1000), not a gate"
+ },
+ "export": {
+  "opset": 18,
+  "nms": true,
+  "end2end": false,
+  "conf": 0.001,
+  "iou": 0.7,
+  "max_det": 100,
+  "dynamic": false,
+  "simplify": "test_trt_simplified.simplify (one OnnxSlim pass), exactly as small_detectors_20261018/models.export_model",
+  "route": "Ultralytics exporter on the in-memory NNCF model (YOLO(<start checkpoint>).model replaced): same arguments as models.export_model, which cannot be called because it reloads the model from a pickle",
+  "trace_safe_naming": "during torch.jit tracing only, torch functions whose tensor arguments are all 0-dim integer tensors (shape arithmetic, a plain Python int op in eager mode) are executed without NNCF op naming; gate: the multiset of executed hook keys during export = 3 x the eager forward set (the exporter runs the model 3 times)",
+  "onnx_fake_quantize": "org.openvinotoolkit FakeQuantize nodes (NNCF symbolic); OpenVINO converts them to FakeQuantize"
+ },
+ "structure_gate": {
+  "threads": 4,
+  "hint": "f32",
+  "require_equal": [
+   "compute_by_precision",
+   "compute_primitives",
+   "ordered (layer type, runtime precision) of all compute layers"
+  ],
+  "reference": "the PTQ MIXED IR of the same network (ref-<net>/completed/ptq-ir.json)",
+  "reported_only": [
+   "FakeQuantize op count",
+   "total runtime layers"
+  ],
+  "local_evidence": "160 px, YOLO26n / YOLO11n / YOLO26s: identical ordered compute-layer precisions and primitives; QAT IR has 1 more FakeQuantize node than PTQ (not a compute layer; cause not investigated)"
+ },
+ "export_parity": {
+  "images": 100,
+  "split": "adaptation-holdout500 (first 100 in receipt order)",
+  "max_ap_points": 1.0,
+  "max_apsmall_points": 2.0,
+  "what": "eager PyTorch fake-quant model + the same Ultralytics NMS module vs the OpenVINO INT8 IR, frozen prediction rows and scorer; catches broken exports (e.g. quantizer/op mis-association), not a precision claim"
+ },
+ "evaluation": {
+  "images": 1000,
+  "holdout_images": 500,
+  "threads": 4,
+  "hint": "f32",
+  "runtime": "OpenVINO 2026.4.1 CPU (Xeon 6520P, AMX, unrestricted ISA) inside the GPU job",
+  "reproduction_max_ap_points": 0.2,
+  "reproduction_max_apsmall_points": 0.5,
+  "reproduction": "ref-yolo26n/yolo11n: OV FP32 and PTQ MIXED IR accuracies must reproduce cpu-deploy-v2 accuracy.ov-fp32.4 / accuracy.ov-int8-mixed.4; ref-yolo26s-p20: OV FP32 must match the P2c accuracy-onnx-4 (ORT FP32) receipt"
+ },
+ "ptq": {
+  "script": "cpu_deploy_v2_20261026/quantize_v2.py (thesis-nncf venv, same call as cpu-deploy-v2 stage_quantize)",
+  "preset": "MIXED",
+  "calibration_images": 500,
+  "note": "only needed for yolo26s-p20; the nano PTQ MIXED IRs are the cpu-deploy-v2 quantize-mixed receipts (hash-verified, not copied)"
+ },
+ "timing": {
+  "reuse": "cpu_runtimes_20261021/cpu_study.stage_prepare / stage_accuracy / stage_timing (the functions cpu_deploy_v2 wraps), bound per process; ISA gate and cap environment from cpu_deploy_v2_20261026/deploy_ov",
+  "rounds": 5,
+  "threads": [
+   1,
+   4
+  ],
+  "seed": 20261029,
+  "arms": {
+   "ort-fp32": {
+    "runtime": "onnxruntime",
+    "graph": "source",
+    "precision_hint": null,
+    "timed": false
+   },
+   "ov-fp32": {
+    "runtime": "openvino",
+    "graph": "fp32-ir",
+    "precision_hint": "f32",
+    "timed": true
+   },
+   "ov-bf16": {
+    "runtime": "openvino",
+    "graph": "fp32-ir",
+    "precision_hint": "bf16",
+    "timed": true
+   },
+   "ov-int8-ptq": {
+    "runtime": "openvino",
+    "graph": "ptq-ir",
+    "precision_hint": "f32",
+    "timed": true
+   },
+   "ov-int8-qat": {
+    "runtime": "openvino",
+    "graph": "qat-ir",
+    "precision_hint": "f32",
+    "timed": true
+   },
+   "edge-avx2vnni-ov-fp32": {
+    "runtime": "openvino",
+    "graph": "fp32-ir",
+    "precision_hint": "f32",
+    "timed": true,
+    "isa_mode": "avx2vnni",
+    "unrestricted": "ov-fp32",
+    "kind": "fp32"
+   },
+   "edge-avx2vnni-ov-int8-ptq": {
+    "runtime": "openvino",
+    "graph": "ptq-ir",
+    "precision_hint": "f32",
+    "timed": true,
+    "isa_mode": "avx2vnni",
+    "unrestricted": "ov-int8-ptq",
+    "kind": "int8"
+   },
+   "edge-avx2vnni-ov-int8-qat": {
+    "runtime": "openvino",
+    "graph": "qat-ir",
+    "precision_hint": "f32",
+    "timed": true,
+    "isa_mode": "avx2vnni",
+    "unrestricted": "ov-int8-qat",
+    "kind": "int8"
+   }
+  },
+  "qat_arm_choice": "the useful arm with the higher development AP (KD-A if equal)",
+  "co_tenants": "every timing stage records `squeue -h -w <node>` (other jobs on the node) in its receipt",
+  "accuracy_consistency_points": 0.05,
+  "accuracy_consistency": "accuracy.ov-int8-qat.4 must equal the select-<net> development AP of the chosen run within 0.05 AP points (same IR, same scorer)"
+ },
+ "isa_cap_env_vars": [
+  "ONEDNN_MAX_CPU_ISA",
+  "OV_CPU_MAX_ISA",
+  "DNNL_MAX_CPU_ISA"
+ ],
+ "edge_modes": {
+  "avx2vnni": {
+   "env": {
+    "ONEDNN_MAX_CPU_ISA": "AVX2_VNNI",
+    "OV_CPU_MAX_ISA": "AVX2_VNNI"
+   },
+   "forbidden_primitive_tokens": [
+    "amx",
+    "avx512",
+    "avx10",
+    "bf16",
+    "fp16"
+   ],
+   "required_compute_token": "avx2",
+   "required_fraction": 0.5,
+   "require_effective_cap": true,
+   "description": "AVX2 + AVX-VNNI without AVX-512/AMX/BF16 (recent client/edge x86, e.g. Alder Lake and later). Eden probe: FP32 brgconv_avx2_f32 23.3 ms, INT8 brgconv_avx2_I8 13.45 ms; BF16 compile fails (no BF16 arm)."
+  }
+ },
+ "forbidden_runtime_precisions": [
+  "bf16",
+  "f16"
+ ],
+ "edge_parity": {
+  "fp32": {
+   "max_ap": 0.2,
+   "max_apsmall": 0.5
+  },
+  "int8": {
+   "max_ap": 1.0,
+   "max_apsmall": 1.5
+  },
+  "note": "capped arm vs the unrestricted arm on the same IR at the same thread count; an FP32 mismatch indicates a broken cap (e.g. OV and oneDNN caps disagreeing) and blocks that arm; INT8 kernels on other ISAs may round differently, hence the wider limit"
+ },
+ "cpu_study_bound": {
+  "accuracy_images": 1000,
+  "timing_images": 128,
+  "warmup": 20,
+  "timing_passes": 3,
+  "timing_max_ap_loss_points": 5.0,
+  "reproduction_max_ap_difference_points": 0.2,
+  "reproduction_max_apsmall_difference_points": 0.5,
+  "runtime_max_ap_difference_points": 0.2,
+  "runtime_max_apsmall_difference_points": 0.5
+ },
+ "slurm": {
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "gres": "gpu:1",
+  "cpus_per_task": 16,
+  "mem": "64G",
+  "min_cpus": 14,
+  "max_concurrent_gpu_jobs": 2,
+  "timing_node": "stud-3",
+  "one_training_case_per_job": true
+ },
+ "training_threads": 4,
+ "cases": [
+  {
+   "id": "env-check",
+   "kind": "env",
+   "target": "gpu"
+  },
+  {
+   "id": "ref-yolo26n",
+   "kind": "ref",
+   "network": "yolo26n",
+   "target": "gpu"
+  },
+  {
+   "id": "ref-yolo11n",
+   "kind": "ref",
+   "network": "yolo11n",
+   "target": "gpu"
+  },
+  {
+   "id": "ref-yolo26s-p20",
+   "kind": "ref",
+   "network": "yolo26s-p20",
+   "target": "gpu"
+  },
+  {
+   "id": "qinit-yolo26n",
+   "kind": "qinit",
+   "network": "yolo26n",
+   "target": "gpu"
+  },
+  {
+   "id": "qinit-yolo11n",
+   "kind": "qinit",
+   "network": "yolo11n",
+   "target": "gpu"
+  },
+  {
+   "id": "qinit-yolo26s-p20",
+   "kind": "qinit",
+   "network": "yolo26s-p20",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qat-lr1e-5-e3",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qat",
+   "grid": "lr1e-5-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qat-lr1e-5-e10",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qat",
+   "grid": "lr1e-5-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qat-lr1e-4-e3",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qat",
+   "grid": "lr1e-4-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qat-lr1e-4-e10",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qat",
+   "grid": "lr1e-4-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qatkd-lr1e-5-e3",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qatkd",
+   "grid": "lr1e-5-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qatkd-lr1e-5-e10",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qatkd",
+   "grid": "lr1e-5-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qatkd-lr1e-4-e3",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qatkd",
+   "grid": "lr1e-4-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26n-qatkd-lr1e-4-e10",
+   "kind": "grid",
+   "network": "yolo26n",
+   "arm": "qatkd",
+   "grid": "lr1e-4-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qat-lr1e-5-e3",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qat",
+   "grid": "lr1e-5-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qat-lr1e-5-e10",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qat",
+   "grid": "lr1e-5-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qat-lr1e-4-e3",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qat",
+   "grid": "lr1e-4-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qat-lr1e-4-e10",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qat",
+   "grid": "lr1e-4-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qatkd-lr1e-5-e3",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qatkd",
+   "grid": "lr1e-5-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qatkd-lr1e-5-e10",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qatkd",
+   "grid": "lr1e-5-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qatkd-lr1e-4-e3",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qatkd",
+   "grid": "lr1e-4-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo11n-qatkd-lr1e-4-e10",
+   "kind": "grid",
+   "network": "yolo11n",
+   "arm": "qatkd",
+   "grid": "lr1e-4-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qat-lr1e-5-e3",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qat",
+   "grid": "lr1e-5-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qat-lr1e-5-e10",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qat",
+   "grid": "lr1e-5-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qat-lr1e-4-e3",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qat",
+   "grid": "lr1e-4-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qat-lr1e-4-e10",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qat",
+   "grid": "lr1e-4-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qatkd-lr1e-5-e3",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qatkd",
+   "grid": "lr1e-5-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qatkd-lr1e-5-e10",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qatkd",
+   "grid": "lr1e-5-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qatkd-lr1e-4-e3",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qatkd",
+   "grid": "lr1e-4-e3",
+   "target": "gpu"
+  },
+  {
+   "id": "g-yolo26s-p20-qatkd-lr1e-4-e10",
+   "kind": "grid",
+   "network": "yolo26s-p20",
+   "arm": "qatkd",
+   "grid": "lr1e-4-e10",
+   "target": "gpu"
+  },
+  {
+   "id": "select-yolo26n",
+   "kind": "select",
+   "network": "yolo26n",
+   "target": "gpu"
+  },
+  {
+   "id": "select-yolo11n",
+   "kind": "select",
+   "network": "yolo11n",
+   "target": "gpu"
+  },
+  {
+   "id": "select-yolo26s-p20",
+   "kind": "select",
+   "network": "yolo26s-p20",
+   "target": "gpu"
+  },
+  {
+   "id": "time-yolo26n",
+   "kind": "time",
+   "network": "yolo26n",
+   "target": "cpu",
+   "conditional": "runs only if select-yolo26n/completed/gate.json lists a useful arm"
+  },
+  {
+   "id": "time-yolo11n",
+   "kind": "time",
+   "network": "yolo11n",
+   "target": "cpu",
+   "conditional": "runs only if select-yolo11n/completed/gate.json lists a useful arm"
+  },
+  {
+   "id": "time-yolo26s-p20",
+   "kind": "time",
+   "network": "yolo26s-p20",
+   "target": "cpu",
+   "conditional": "runs only if select-yolo26s-p20/completed/gate.json lists a useful arm"
+  },
+  {
+   "id": "report",
+   "kind": "report",
+   "target": "gpu"
+  }
+ ],
+ "jobs": [
+  {
+   "id": "Q01",
+   "script": "job_gpu.sh",
+   "time": "01:00:00",
+   "after": [],
+   "estimate": "10-20 min",
+   "cases": [
+    "env-check"
+   ]
+  },
+  {
+   "id": "Q02",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q01"
+   ],
+   "estimate": "60-100 min",
+   "cases": [
+    "ref-yolo26n",
+    "ref-yolo11n",
+    "ref-yolo26s-p20",
+    "qinit-yolo26n",
+    "qinit-yolo11n",
+    "qinit-yolo26s-p20"
+   ]
+  },
+  {
+   "id": "G01",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo26n-qat-lr1e-5-e3"
+   ]
+  },
+  {
+   "id": "G02",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo26n-qat-lr1e-5-e10"
+   ]
+  },
+  {
+   "id": "G03",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo26n-qat-lr1e-4-e3"
+   ]
+  },
+  {
+   "id": "G04",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo26n-qat-lr1e-4-e10"
+   ]
+  },
+  {
+   "id": "G05",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo26n-qatkd-lr1e-5-e3"
+   ]
+  },
+  {
+   "id": "G06",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo26n-qatkd-lr1e-5-e10"
+   ]
+  },
+  {
+   "id": "G07",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo26n-qatkd-lr1e-4-e3"
+   ]
+  },
+  {
+   "id": "G08",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo26n-qatkd-lr1e-4-e10"
+   ]
+  },
+  {
+   "id": "G09",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo11n-qat-lr1e-5-e3"
+   ]
+  },
+  {
+   "id": "G10",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo11n-qat-lr1e-5-e10"
+   ]
+  },
+  {
+   "id": "G11",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo11n-qat-lr1e-4-e3"
+   ]
+  },
+  {
+   "id": "G12",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo11n-qat-lr1e-4-e10"
+   ]
+  },
+  {
+   "id": "G13",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo11n-qatkd-lr1e-5-e3"
+   ]
+  },
+  {
+   "id": "G14",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo11n-qatkd-lr1e-5-e10"
+   ]
+  },
+  {
+   "id": "G15",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "g-yolo11n-qatkd-lr1e-4-e3"
+   ]
+  },
+  {
+   "id": "G16",
+   "script": "job_gpu.sh",
+   "time": "04:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "30-45 min",
+   "cases": [
+    "g-yolo11n-qatkd-lr1e-4-e10"
+   ]
+  },
+  {
+   "id": "G17",
+   "script": "job_gpu.sh",
+   "time": "03:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "25-40 min",
+   "cases": [
+    "g-yolo26s-p20-qat-lr1e-5-e3"
+   ]
+  },
+  {
+   "id": "G18",
+   "script": "job_gpu.sh",
+   "time": "06:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "50-80 min",
+   "cases": [
+    "g-yolo26s-p20-qat-lr1e-5-e10"
+   ]
+  },
+  {
+   "id": "G19",
+   "script": "job_gpu.sh",
+   "time": "03:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "25-40 min",
+   "cases": [
+    "g-yolo26s-p20-qat-lr1e-4-e3"
+   ]
+  },
+  {
+   "id": "G20",
+   "script": "job_gpu.sh",
+   "time": "06:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "50-80 min",
+   "cases": [
+    "g-yolo26s-p20-qat-lr1e-4-e10"
+   ]
+  },
+  {
+   "id": "G21",
+   "script": "job_gpu.sh",
+   "time": "03:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "25-40 min",
+   "cases": [
+    "g-yolo26s-p20-qatkd-lr1e-5-e3"
+   ]
+  },
+  {
+   "id": "G22",
+   "script": "job_gpu.sh",
+   "time": "06:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "50-80 min",
+   "cases": [
+    "g-yolo26s-p20-qatkd-lr1e-5-e10"
+   ]
+  },
+  {
+   "id": "G23",
+   "script": "job_gpu.sh",
+   "time": "03:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "25-40 min",
+   "cases": [
+    "g-yolo26s-p20-qatkd-lr1e-4-e3"
+   ]
+  },
+  {
+   "id": "G24",
+   "script": "job_gpu.sh",
+   "time": "06:00:00",
+   "after": [
+    "Q02"
+   ],
+   "estimate": "50-80 min",
+   "cases": [
+    "g-yolo26s-p20-qatkd-lr1e-4-e10"
+   ]
+  },
+  {
+   "id": "S01",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09",
+    "G10",
+    "G11",
+    "G12",
+    "G13",
+    "G14",
+    "G15",
+    "G16"
+   ],
+   "estimate": "15-25 min",
+   "cases": [
+    "select-yolo26n",
+    "select-yolo11n"
+   ]
+  },
+  {
+   "id": "S02",
+   "script": "job_gpu.sh",
+   "time": "02:00:00",
+   "after": [
+    "G17",
+    "G18",
+    "G19",
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24"
+   ],
+   "estimate": "15-30 min",
+   "cases": [
+    "select-yolo26s-p20"
+   ]
+  },
+  {
+   "id": "T01",
+   "script": "job_stud3.sh",
+   "time": "04:00:00",
+   "after": [
+    "S01"
+   ],
+   "estimate": "70-110 min (only if select-yolo26n gate useful)",
+   "cases": [
+    "time-yolo26n"
+   ],
+   "conditional": true
+  },
+  {
+   "id": "T02",
+   "script": "job_stud3.sh",
+   "time": "04:00:00",
+   "after": [
+    "S01"
+   ],
+   "estimate": "70-110 min (only if select-yolo11n gate useful)",
+   "cases": [
+    "time-yolo11n"
+   ],
+   "conditional": true
+  },
+  {
+   "id": "T03",
+   "script": "job_stud3.sh",
+   "time": "06:00:00",
+   "after": [
+    "S02"
+   ],
+   "estimate": "120-180 min (only if select-yolo26s-p20 gate useful)",
+   "cases": [
+    "time-yolo26s-p20"
+   ],
+   "conditional": true
+  },
+  {
+   "id": "R01",
+   "script": "job_gpu.sh",
+   "time": "00:30:00",
+   "after": [
+    "S01",
+    "S02",
+    "T01?",
+    "T02?",
+    "T03?"
+   ],
+   "estimate": "< 5 min",
+   "cases": [
+    "report"
+   ]
+  }
+ ],
+ "gpu_budget_estimate": {
+  "basis": "ESTIMATES (no QAT step time measured on Eden): P2a nano 30-epoch runs 27-39 min (~0.3 s/step, loader-bound); RunPod A6000 YOLO11s ~2.6 min/epoch; QAT with torch-native fake quantisation assumed 1.3-2x the FP32 step cost, KD adds one teacher forward",
+  "per_epoch_minutes": {
+   "nano": "1.0-2.0",
+   "yolo26s-p20": "2.5-4.5"
+  },
+  "eval_minutes_per_run": {
+   "nano": "6-10",
+   "yolo26s-p20": "10-15"
+  },
+  "total_gpu_hours": "9-15 (24 grid runs + Q01/Q02/S01/S02)",
+  "wall_hours_with_2_concurrent": "5-9 plus queue waits",
+  "stud3_cpu_hours_if_all_useful": "4.5-7"
+ },
+ "disk_estimate": {
+  "per_grid_run_MB": {
+   "nano": "35-50",
+   "yolo26s-p20": "90-130"
+  },
+  "total_GB": "1.5-2.2",
+  "inodes": "~25-35 files per grid run (~1,000 in total); the overlay venv adds the count measured in README"
+ },
+ "env_smoke": {
+  "size": 160,
+  "images": 4,
+  "note": "real yolo26n weights, seeded random calibration tensors; plumbing only (no AP)"
+ },
+ "env_imports": [
+  "numpy",
+  "torch",
+  "torchvision",
+  "nncf",
+  "openvino",
+  "ultralytics",
+  "cv2",
+  "onnx",
+  "onnxruntime",
+  "onnxslim",
+  "pandas",
+  "polars",
+  "matplotlib",
+  "scipy",
+  "sklearn",
+  "pycocotools",
+  "torch_pruning"
+ ]
+}

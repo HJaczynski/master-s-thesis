@@ -1,0 +1,72 @@
+{
+  "study": "gpu-energy-20261026",
+  "purpose": "GPU energy per image (NVML), batch-1 latency reproduction, batch 8/16 throughput and optional CUDA Graphs for TensorRT FP32/FP16/INT8 engines of four YOLO detectors at 640, built with the frozen build code of small-detectors-20261018 on the measurement node",
+  "cases": [
+    {"id": "gpu-yolo26n-640", "model": "yolo26n", "size": 640, "source": "frozen", "source_case": "gpu-yolo26n-640", "reproduction_case": "gpu-yolo26n-640"},
+    {"id": "gpu-yolo11n-640", "model": "yolo11n", "size": 640, "source": "frozen", "source_case": "gpu-yolo11n-640", "reproduction_case": "gpu-yolo11n-640"},
+    {"id": "gpu-yolo26s-640", "model": "yolo26s", "size": 640, "source": "frozen", "source_case": "gpu-yolo26s-640", "reproduction_case": "gpu-yolo26s-640"},
+    {"id": "gpu-yolo11s-640", "model": "yolo11s", "size": 640, "source": "in-study", "source_case": "source-gpu-yolo11s-640", "reproduction_case": null}
+  ],
+  "precisions": ["fp32", "fp16", "int8"],
+  "batches": {"fp32": [1], "fp16": [1, 8, 16], "int8": [1, 8, 16]},
+  "source_stages_in_study": ["export", "accuracy-native-4", "accuracy-onnx-4", "quantize"],
+  "engine_build": {
+    "fp32/fp16": "compare_trt_streams.build(mode=default): explicit batch, 4 GiB workspace, TF32 off, FP16 flag only for fp16, DETAILED profiling verbosity, Ultralytics metadata header",
+    "int8": "int8_quantization.build_qdq: strongly typed network from the Conv-only S8S8 Q/DQ graph (percentile 99.99, calibration500), TF32 off, no INT8/FP16 flags or calibrator",
+    "batch_B_graphs": "Ultralytics 8.4.152 export with batch=B (static), otherwise identical to models.export_model; INT8 batch-B graph = batch-1 Q/DQ nodes and scales transplanted edge by edge (no re-calibration)",
+    "batch_1_graphs": "frozen cases: the source study's own export / quantize graphs (hash-verified copies); yolo11s: produced in-study by small_detectors_20261018 run.worker (export, accuracy-native-4, accuracy-onnx-4, quantize)"
+  },
+  "accuracy_images": 1000,
+  "max_rebuilt_ap_difference_points": 0.1,
+  "max_rebuilt_apsmall_difference_points": 0.5,
+  "max_optimized_ap_difference_points": 0.2,
+  "max_optimized_apsmall_difference_points": 0.5,
+  "new_engine_fp32_vs_native_ap_points": 0.2,
+  "new_engine_fp32_vs_native_apsmall_points": 0.5,
+  "timing_max_ap_loss_points": 5.0,
+  "ort_float_batch_min_fraction": 0.98,
+  "ort_check_images": 16,
+  "timing_rounds": 5,
+  "graph_rounds": 3,
+  "graph_passes": 3,
+  "energy_rounds": 3,
+  "energy": {
+    "duration_s": 25.0,
+    "min_duration_s": 20.0,
+    "warmup_s": 5.0,
+    "sample_interval_s": 0.01,
+    "min_sample_fraction": 0.5,
+    "engine_iterations_per_step": 10,
+    "engine_latency_iterations": 200,
+    "idle_settle_s": 10.0,
+    "idle_duration_s": 25.0,
+    "idle_max_utilization_pct": 5.0,
+    "flag_counter_vs_sampled_rel_diff": 0.25,
+    "timing_images": 128
+  },
+  "seed": 20261026,
+  "reproduction_tolerance_ratio": 0.10,
+  "reproduction_scope": "median optimised E2E and median direct engine latency (gpu_pipeline_20261022.stage_timing, unchanged) against gpu-pipeline-20261022 results/<case>/summary.json (optimized rows); a check, recorded per precision, not a blocking gate (rebuilt engines; the reference run had a co-tenant on stud-2 for yolo26s)",
+  "energy_scope": "GPU board energy only (NVML total-energy counter of the measured GPU); no CPU, DRAM or node energy. Gross = counter difference over the window; idle-subtracted = gross - mean idle power of the same case/job x window duration. Pipeline arms include CPU-side work, so GPU energy per image also reflects GPU idle gaps.",
+  "arms": {
+    "engine": "execute_async_v3 back-to-back on one stream with the input buffer holding letterboxed timing images (reference CPU preprocessing), 10 enqueues per host sync; no H2D/D2H",
+    "pipeline": "decoded RGB uint8 -> detections arrays: FastPipeline (batch 1) or BatchPipeline (batch B) cycling over the 128 timing images, synchronous per call",
+    "idle": "CUDA context created, no engine loaded, process sleeping; 10 s settle, 25 s window"
+  },
+  "gates": [
+    "frozen source receipts and graphs hash-verified (require); yolo11s weights sha256 == P2 fetch receipt",
+    "yolo11s source chain: frozen small-detectors gates (ONNX vs native within 0.2 AP / 0.5 AP-small)",
+    "batch-B float ONNX agrees per image with batch-1 ONNX on ORT CPU (>= 0.98 of rows with score >= 0.05 matched at IoU 0.99, |dscore| <= 0.002)",
+    "INT8 transplant: structural checks + self-transplant reproduces the frozen Q/DQ graph bit-exactly on ORT CPU (batch-B vs batch-1 INT8 ORT agreement recorded, not gated)",
+    "every engine: build GPU name == execution GPU name; INT8 engines show INT8 compute-layer evidence (build_qdq)",
+    "rebuilt batch-1 engines (frozen cases): |dAP| <= 0.1 and |dAP-small| <= 0.5 vs the source study's same-precision accuracy",
+    "yolo11s batch-1: fp32 engine within 0.2 AP / 0.5 AP-small of native; fp16/int8 lose <= 5 AP vs fp32",
+    "optimised pipeline vs in-study reference pipeline, same engine: 0.2 AP / 0.5 AP-small",
+    "batch-B engines (batched optimised pipeline) vs batch-1 optimised pipeline, same precision: 0.1 AP / 0.5 AP-small",
+    "energy arm: counter finite, increased and monotonic; duration >= 20 s; no foreign compute process on the GPU (nvidia-smi before/mid/after, NVML process list at 1 Hz); >= 50% of expected power samples",
+    "idle arm: the same plus mean GPU utilisation <= 5%",
+    "CUDA Graphs: graph replay reproduces the engine outputs bit-exactly for all 128 timing inputs"
+  ],
+  "data_policy": "train2017 development1000 (accuracy, frozen scorer) and its first 128 images (timing/energy); calibration500 only inside the frozen quantize stage for yolo11s; no training; no val2017 ('final') reads",
+  "not_included": "CPU/node energy, power-capping or clock-locking sweeps, multi-stream overlap, dynamic-shape engines, 480 cases"
+}

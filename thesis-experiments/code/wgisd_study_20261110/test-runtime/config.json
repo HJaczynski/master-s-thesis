@@ -1,0 +1,271 @@
+{
+  "study": "wgisd-study-20261110",
+  "root": "/home2/faculty/hjaczynski/wgisd-study-20261110",
+  "ov_runtime": "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime",
+  "arms": [
+    {
+      "tag": "yolo26n-i640-s42",
+      "model": "yolo26n",
+      "size": 640
+    },
+    {
+      "tag": "yolo26n-i640-s43",
+      "model": "yolo26n",
+      "size": 640
+    },
+    {
+      "tag": "yolo26n-i640-s44",
+      "model": "yolo26n",
+      "size": 640
+    },
+    {
+      "tag": "yolo11n-i640-s42",
+      "model": "yolo11n",
+      "size": 640
+    },
+    {
+      "tag": "yolo11n-i640-s43",
+      "model": "yolo11n",
+      "size": 640
+    },
+    {
+      "tag": "yolo11n-i640-s44",
+      "model": "yolo11n",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-i640-s42",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-i640-s43",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-i640-s44",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-i640-s42",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-i640-s43",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-i640-s44",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p20-ft-i640-s42",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p20-ft-i640-s43",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p20-ft-i640-s44",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p20-kd-i640-s42",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p20-kd-i640-s43",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p20-kd-i640-s44",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p30-ft-i640-s42",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p30-ft-i640-s43",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p30-ft-i640-s44",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p30-kd-i640-s42",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p30-kd-i640-s43",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p30-kd-i640-s44",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p0-ctl-i640-s42",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p0-ctl-i640-s43",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p0-ctl-i640-s44",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p0-ctl-i640-s42",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p0-ctl-i640-s43",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p0-ctl-i640-s44",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26n-p0-kd-i640-s42",
+      "model": "yolo26n",
+      "size": 640
+    },
+    {
+      "tag": "yolo26n-p0-kd-i640-s43",
+      "model": "yolo26n",
+      "size": 640
+    },
+    {
+      "tag": "yolo26n-p0-kd-i640-s44",
+      "model": "yolo26n",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p0-kd-i640-s42",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p0-kd-i640-s43",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26s-p0-kd-i640-s44",
+      "model": "yolo26s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11n-p0-kd-i640-s42",
+      "model": "yolo11n",
+      "size": 640
+    },
+    {
+      "tag": "yolo11n-p0-kd-i640-s43",
+      "model": "yolo11n",
+      "size": 640
+    },
+    {
+      "tag": "yolo11n-p0-kd-i640-s44",
+      "model": "yolo11n",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p0-kd-i640-s42",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p0-kd-i640-s43",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo11s-p0-kd-i640-s44",
+      "model": "yolo11s",
+      "size": 640
+    },
+    {
+      "tag": "yolo26n-i1280-s42",
+      "model": "yolo26n",
+      "size": 1280
+    },
+    {
+      "tag": "yolo26s-i1280-s42",
+      "model": "yolo26s",
+      "size": 1280
+    }
+  ],
+  "precisions": [
+    "fp32",
+    "bf16",
+    "int8"
+  ],
+  "conf_grid": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9
+  ],
+  "match_iou": 0.5,
+  "bootstrap": {
+    "B": 1000,
+    "seed": 20261112,
+    "unit": "image",
+    "paired": true
+  },
+  "primary_precision": "fp32",
+  "contrasts": [
+    "per family (yolo26: P20, yolo11: P30), 3-seed means, each precision: pruned+KD - dense s; pruned+KD - dense-KD s; dense-KD s - dense s; pruned+FT - dense s; dense-KD n - dense n",
+    "per family and precision, 3-seed means: gap of pruned+KD to the dense nano-s line and to the dense-KD nano-s line at the stud-1 latencies of resource-results-prune.csv (uncapped and AVX2-VNNI)",
+    "literature table: FP32 P, R, F1 at IoU 0.5 at the validation-chosen confidence, mAP50 and mAP50-95 on the 58 test images"
+  ],
+  "identity": {
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/data/index-test.json": "c17d21efaa206e98fb820cd9f8cdfee6e7a7dcb3320009cde32ea84f0bc426ad",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/data/gt-test.json": "de5ae3f35f00e896ea3b04d63708e34d3852cdf006b964880efadb5175b4c482",
+    "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime/cpu_runtimes_20261021/ov_backend.py": "3fd43d3ea411ce2737a33375d7e5da897b773cab831ef9b163e31963e07a132b",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/manifests/wgisd-manifest.json": "b1b6c7a5e542ee8d7e41527733d9d402374c81f749b7b805c4592581b76eda3d"
+  }
+}

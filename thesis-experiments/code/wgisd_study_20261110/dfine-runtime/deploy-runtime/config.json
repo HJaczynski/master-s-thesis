@@ -1,0 +1,171 @@
+{
+ "study": "wgisd-study-20261110",
+ "root": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine",
+ "repo": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/src/D-FINE-master",
+ "cv_root": "/home2/faculty/hjaczynski/wgisd-study-20261110/cv",
+ "ov_runtime": "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime",
+ "shapes": {
+  "sq640": [
+   640,
+   640
+  ],
+  "rect640": [
+   480,
+   640
+  ]
+ },
+ "index_counts": {
+  "0": {
+   "train": 195,
+   "val": 47
+  }
+ },
+ "precisions": [
+  "fp32",
+  "bf16",
+  "int8",
+  "int8t"
+ ],
+ "parity_max_AP_points": 1.0,
+ "opset": 17,
+ "quantization": {
+  "int8": "the study's standard NNCF call: preset MIXED, target CPU, all fold training images, fast bias correction",
+  "int8t": "the same call with model_type=TRANSFORMER (pre-registered fallback); both are built and reported, neither is gating"
+ },
+ "sets": {
+  "smoke": {
+   "fold": 0,
+   "out": "smoke/deploy",
+   "formal": false,
+   "note": "Pipeline and latency preview with 2-epoch smoke weights; accuracy is meaningless, graph structure is the real one.",
+   "exports": [
+    {
+     "arm": "dfine-n-coco",
+     "model": "dfine-n",
+     "train": "smoke/training/smoke-dfine-n-coco",
+     "shapes": [
+      "sq640",
+      "rect640"
+     ]
+    },
+    {
+     "arm": "dfine-s-coco",
+     "model": "dfine-s",
+     "train": "smoke/training/smoke-dfine-s-coco",
+     "shapes": [
+      "sq640"
+     ]
+    }
+   ],
+   "timing": {
+    "name": "smoke",
+    "references": [
+     {
+      "tag": "yolo26n-i640-s42",
+      "model": "yolo26n",
+      "shapes": [
+       "sq640",
+       "rect640"
+      ]
+     },
+     {
+      "tag": "yolo26s-i640-s42",
+      "model": "yolo26s",
+      "shapes": [
+       "sq640",
+       "rect640"
+      ]
+     }
+    ],
+    "verdict": {
+     "arm": "dfine-n-coco",
+     "shape": "sq640",
+     "reference_tag": "yolo26s-i640-s42",
+     "precision": "bf16"
+    }
+   }
+  },
+  "gonogo": {
+   "fold": 0,
+   "out": "f0",
+   "formal": true,
+   "exports": [
+    {
+     "arm": "dfine-n-coco",
+     "model": "dfine-n",
+     "shapes": [
+      "sq640",
+      "rect640"
+     ]
+    }
+   ],
+   "timing": {
+    "name": "gonogo",
+    "references": [
+     {
+      "tag": "yolo26n-i640-s42",
+      "model": "yolo26n",
+      "shapes": [
+       "sq640",
+       "rect640"
+      ]
+     },
+     {
+      "tag": "yolo26s-i640-s42",
+      "model": "yolo26s",
+      "shapes": [
+       "sq640",
+       "rect640"
+      ]
+     }
+    ],
+    "verdict": {
+     "arm": "dfine-n-coco",
+     "shape": "sq640",
+     "reference_tag": "yolo26s-i640-s42",
+     "precision": "bf16"
+    }
+   }
+  }
+ },
+ "resource": {
+  "precisions": [
+   "fp32",
+   "bf16",
+   "int8"
+  ],
+  "edge": {
+   "name": "avx2vnni",
+   "env": {
+    "ONEDNN_MAX_CPU_ISA": "AVX2_VNNI",
+    "OV_CPU_MAX_ISA": "AVX2_VNNI"
+   },
+   "precisions": [
+    "fp32",
+    "int8"
+   ],
+   "forbidden_primitive_tokens": [
+    "amx",
+    "avx512",
+    "avx10",
+    "bf16",
+    "fp16"
+   ]
+  },
+  "threads": 4,
+  "warmup": 20,
+  "passes": 3,
+  "rounds": 3,
+  "seed": 42,
+  "sample_interval_s": 0.02
+ },
+ "identity": {
+  "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/data/index.json": "803f2e3dac7c05f7cc914742442d84aa196f1bcdb2896b84914c307334607f63",
+  "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/data/gt-val.json": "36512dc53bccfb2597fac21630fb2a2054164ab89cebece78368bac328cc9af4",
+  "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime/cpu_runtimes_20261021/ov_backend.py": "3fd43d3ea411ce2737a33375d7e5da897b773cab831ef9b163e31963e07a132b",
+  "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/deploy-runtime/adapter.py": "677f37a276381bab891b5a6f84cddfe2125f9908bc77cb8bdeaf8c64040f0b7a",
+  "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/deploy-runtime/metrics.py": "afff301dba4142d9fac7db0a7be9c156748d539163503fbbf7b0dbd768001ba1",
+  "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/deploy-runtime/memory_common.py": "309cdd4179aea05c75451a90ba349683bf8a8668f1236c575e649772ee4af6ab",
+  "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/dfine-protocol.json": "59641f0ed87192b8d044c27dc09b859ae1a0ce81ea58e07c66399a0f827d0ed9"
+ }
+}

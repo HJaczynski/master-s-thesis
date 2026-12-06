@@ -1,0 +1,29 @@
+{
+  "study": "gpu-pipeline-20261022",
+  "purpose": "Per-stage decomposition of batch-one GPU end-to-end latency for the frozen TensorRT engines, and an optimised pipeline arm (phase P1b)",
+  "cases": [
+    {"id": "gpu-yolo26n-640", "model": "yolo26n", "size": 640, "source_case": "gpu-yolo26n-640", "precisions": ["fp32", "fp16", "int8"]},
+    {"id": "gpu-yolo11n-640", "model": "yolo11n", "size": 640, "source_case": "gpu-yolo11n-640", "precisions": ["fp32", "fp16", "int8"]},
+    {"id": "gpu-yolo26s-640", "model": "yolo26s", "size": 640, "source_case": "gpu-yolo26s-640", "precisions": ["fp32", "fp16", "int8"]},
+    {"id": "gpu-yolo26n-480", "model": "yolo26n", "size": 480, "source_case": "gpu-yolo26n-480", "precisions": ["fp32", "fp16"]}
+  ],
+  "pipelines": ["reference", "optimized"],
+  "pipeline_definitions": {
+    "reference": "small_detectors_20261018.models.Predictor unchanged: single-thread numpy/cv2 letterbox on CPU, FP32 tensor, pageable H2D into a fresh tensor then copy into the engine buffer, execute_async_v3, .cpu() D2H, Python COCO-row conversion",
+    "optimized": "decoded RGB uint8 -> contiguous pinned buffer -> async uint8 H2D; GPU letterbox (Ultralytics 8.4.152 geometry; bilinear only when resizing, rounded to integers; pad 114) and /255 written into the engine input buffer; pinned D2H; vectorised equivalent of models.prediction_rows returning arrays (COCO dict building timed separately)"
+  },
+  "accuracy_images": 1000,
+  "timing_images": 128,
+  "timing_rounds": 5,
+  "timing_passes": 3,
+  "warmup": 20,
+  "seed": 20261022,
+  "confidence": 0.001,
+  "max_detections": 100,
+  "max_ap_difference_points": 0.2,
+  "max_apsmall_difference_points": 0.5,
+  "gates": "reference accuracy must reproduce the source study (same engine); optimized accuracy must match the in-study reference for the same engine within 0.2 AP / 0.5 AP-small; timing requires both",
+  "timing_scope": "uninstrumented E2E: decoded RGB/PIL to detections with torch.cuda.synchronize before and after (reference output = COCO dicts; optimized output = arrays, plus a separate COCO-dict E2E). Instrumented pass: host sync at each stage boundary (CPU preprocess | H2D | engine (CUDA events and wall) | D2H | postprocess). Direct: CUDA events around execute_async_v3 with prepared input.",
+  "data_policy": "train2017 development1000 only; no training, calibration or val2017",
+  "not_included": "CUDA Graphs, batch>1 and new engine builds are out of scope for this study"
+}

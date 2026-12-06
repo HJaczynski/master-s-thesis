@@ -1,0 +1,131 @@
+{
+  "study": "wgisd-study-20261110",
+  "root": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine",
+  "repo": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/src/D-FINE-master",
+  "repo_commit": "956d1709314c2c6a4df6f34de232054578a7449f",
+  "repo_zip_sha256": "bde0322313a6fe34f79b041dc168107c5196b4aafd2f6364ddbf59f13daecbca",
+  "weights_dir": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/weights",
+  "images": "/home2/faculty/hjaczynski/grape-data-20261102/yolo/images/wgisd",
+  "seed": 42,
+  "python": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/env/.venv/bin/python",
+  "base_site_packages": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/.venv/lib/python3.12/site-packages",
+  "arms": {
+    "dfine-n-coco": {
+      "config": "configs/dfine/custom/dfine_hgnetv2_n_custom.yml",
+      "weights": "dfine_n_coco.pth"
+    },
+    "dfine-s-coco": {
+      "config": "configs/dfine/custom/dfine_hgnetv2_s_custom.yml",
+      "weights": "dfine_s_coco.pth"
+    },
+    "dfine-s-obj2coco": {
+      "config": "configs/dfine/custom/dfine_hgnetv2_s_custom.yml",
+      "weights": "dfine_s_obj2coco.pth"
+    }
+  },
+  "recipe": {
+    "batch": 16,
+    "lr": 0.0001,
+    "backbone_lr": 5e-05,
+    "weight_decay": 0.0001,
+    "warmup_iterations": 60,
+    "amp": true,
+    "aug_stop_fraction": 0.9,
+    "workers": 4
+  },
+  "budget_candidates": [
+    60,
+    120,
+    180
+  ],
+  "budget_arms": [
+    "dfine-n-coco",
+    "dfine-s-coco"
+  ],
+  "budget_tolerance_points": 0.3,
+  "eval_every": 10,
+  "data": {
+    "f0-train.json": {
+      "sha256": "f646e20c059068647298f0c49b2dace99bb0a6e0293bc017f2725236cd1b7e97",
+      "images": 195,
+      "boxes": 2861
+    },
+    "f0-val.json": {
+      "sha256": "9c87981d02abc588d1ee7736bebe6ac7e9c301e7aaa6579718c5458d6898df70",
+      "images": 47,
+      "boxes": 720
+    },
+    "f1-train.json": {
+      "sha256": "08719532eeb1960c85b7c504d7ab414d8aac49ec446da841838647e185a1d0ff",
+      "images": 193,
+      "boxes": 2869
+    },
+    "f1-val.json": {
+      "sha256": "5ff4bdbe31e4ad5d7b350fa6c077544eb98c364a54eafabbbd3c99d76381040b",
+      "images": 49,
+      "boxes": 712
+    },
+    "f2-train.json": {
+      "sha256": "e4ccf8838025add4119c84dcba8ad1b38bf893d1f577ec847a7d37d23b96e886",
+      "images": 195,
+      "boxes": 2867
+    },
+    "f2-val.json": {
+      "sha256": "de0ee646fed1d77862546b87f0ae8eb5202bd10637eb901c1df4a6a842bb63dc",
+      "images": 47,
+      "boxes": 714
+    },
+    "f3-train.json": {
+      "sha256": "7235ac3e91c397cba9798fe0087362f0f00d768180a9d5021230bfc5de207241",
+      "images": 189,
+      "boxes": 2868
+    },
+    "f3-val.json": {
+      "sha256": "02f36e92a921e2e170f50b3e5200419a47cb64bc977830fa3e024154c75594c8",
+      "images": 53,
+      "boxes": 713
+    },
+    "f4-train.json": {
+      "sha256": "f9d1ecac6dd19de3b67b8479622965d068d9ad77f5ef49972ff3a8017e2aaf6c",
+      "images": 196,
+      "boxes": 2859
+    },
+    "f4-val.json": {
+      "sha256": "5375efd44a90f8334d64b16d4f669fb89ae8927da0a1475d813644bb25e51bdf",
+      "images": 46,
+      "boxes": 722
+    },
+    "inner-train.json": {
+      "sha256": "4cfc5505f9cbbe96a35a8cb60fcf58bcc30d669ef7385803bb27d0cb93a12daf",
+      "images": 146,
+      "boxes": 2149
+    },
+    "inner-val.json": {
+      "sha256": "5ff4bdbe31e4ad5d7b350fa6c077544eb98c364a54eafabbbd3c99d76381040b",
+      "images": 49,
+      "boxes": 712
+    },
+    "smoke-train.json": {
+      "sha256": "2ab1e11e21046f5c3bebfedb9ffed1b7fc9f3b9b3af1f0bfdcd34f7f1ee9c43c",
+      "images": 10,
+      "boxes": 145
+    },
+    "smoke-val.json": {
+      "sha256": "674a2488a7357ba3026e0c89d9058621a08f4b972f389ff09435baa38de8c0a0",
+      "images": 4,
+      "boxes": 55
+    }
+  },
+  "protocol": {
+    "file": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/dfine-protocol.json",
+    "sha256": "59641f0ed87192b8d044c27dc09b859ae1a0ce81ea58e07c66399a0f827d0ed9"
+  },
+  "identity": {
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/dfine-protocol.json": "59641f0ed87192b8d044c27dc09b859ae1a0ce81ea58e07c66399a0f827d0ed9",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/weights/dfine_n_coco.pth": "41973938d2784d38a9836990d805b8392855ebf611aba55f0f7add90e110744c",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/weights/dfine_s_coco.pth": "48a6c8cc43eb57186843f752e2e8461ddd3326e0d3c575e71e6e960844683e89",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/weights/dfine_s_obj2coco.pth": "75bedc333cdf665f9cddd2c6a2a9baa34e0e5e9a38db7bb8e6110edc3b4ba8eb",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine/src/D-FINE-master.zip": "bde0322313a6fe34f79b041dc168107c5196b4aafd2f6364ddbf59f13daecbca",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/data/index-test.json": "c17d21efaa206e98fb820cd9f8cdfee6e7a7dcb3320009cde32ea84f0bc426ad"
+  }
+}

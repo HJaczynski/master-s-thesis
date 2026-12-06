@@ -1,0 +1,18 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/cpu-int8-mixed-20261022",
+  "source_study_root": "/home2/faculty/hjaczynski/small-detectors-20261018",
+  "locked_environment": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz",
+  "overlay_environment": "/home2/faculty/hjaczynski/thesis-openvino-20261021",
+  "nncf_environment": "/home2/faculty/hjaczynski/thesis-nncf-20261021",
+  "nncf_python": "/home2/faculty/hjaczynski/thesis-nncf-20261021/.venv/bin/python",
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "node": "stud-3",
+  "expected_packages": {"torch": "2.13.0+cu130", "ultralytics": "8.4.152", "onnxruntime": "1.23.2", "numpy": "2.5.3", "openvino": "2026.4.1"},
+  "expected_nncf_packages": {"openvino": "2026.4.1", "nncf": "3.4.0", "pycocotools": "2.0.11"},
+  "note": "Same environments as cpu-runtimes-20261021 plus pycocotools in the NNCF venv (for accuracy-aware quantisation). stud-3 matches the host of cpu-runtimes-20261021."
+}

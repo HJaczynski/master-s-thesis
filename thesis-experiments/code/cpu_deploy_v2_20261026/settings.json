@@ -1,0 +1,33 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/cpu-deploy-v2-20261026",
+  "source_study_root": "/home2/faculty/hjaczynski/small-detectors-20261018",
+  "p1a_study_root": "/home2/faculty/hjaczynski/cpu-runtimes-20261021",
+  "nncf_python": "/home2/faculty/hjaczynski/thesis-nncf-20261021/.venv/bin/python",
+  "environment_files": [
+    "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/uv.lock",
+    "/home2/faculty/hjaczynski/thesis-openvino-20261021/overlay-freeze.txt",
+    "/home2/faculty/hjaczynski/thesis-openvino-20261021/locked-constraints.txt",
+    "/home2/faculty/hjaczynski/thesis-nncf-20261021/freeze.txt",
+    "/home2/faculty/hjaczynski/thesis-nncf-20261021/freeze-with-pycocotools.txt"
+  ],
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "weights": {
+    "yolo26n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo26n.pt",
+    "yolo11n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo11n.pt",
+    "yolo26s": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt",
+    "yolo11s": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s.pt"
+  },
+  "weight_receipts": {
+    "yolo11s": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s-source.json"
+  },
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "node": "stud-3",
+  "expected_packages": {"torch": "2.13.0+cu130", "ultralytics": "8.4.152", "onnxruntime": "1.23.2", "onnx": "1.22.0",
+                        "onnxslim": "0.1.96", "numpy": "2.5.3", "openvino": "2026.4.1"},
+  "expected_nncf_packages": {"openvino": "2026.4.1", "nncf": "3.4.0"},
+  "note": "Runtime = thesis-openvino-20261021 overlay venv (locked thesis-int8 venv via .pth + OpenVINO 2026.4.1); NNCF in thesis-nncf-20261021 (numpy 2.4.6) on pre-computed calibration tensors, as in cpu-runtimes-20261021 / cpu-int8-mixed-20261022. No new weights: YOLO11s is the official checkpoint already fetched by p2_training_20261023/fetch_weights.py (its receipt is hashed into the identity). stud-3 = P1a/P1c host; every control is re-measured here. CPU only (CUDA hidden)."
+}

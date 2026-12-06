@@ -1,0 +1,121 @@
+{
+  "study": "wgisd-study-20261110",
+  "root": "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0",
+  "source": "/home2/faculty/hjaczynski/grape-data-20261102/yolo",
+  "ov_runtime": "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime",
+  "shapes": {
+    "sq640": [
+      640,
+      640
+    ],
+    "rect640": [
+      480,
+      640
+    ],
+    "sq960": [
+      960,
+      960
+    ],
+    "rect960": [
+      736,
+      960
+    ]
+  },
+  "index_counts": {
+    "train": 195,
+    "val": 47
+  },
+  "exports": [
+    {
+      "tag": "yolo26n-i640-s42",
+      "model": "yolo26n",
+      "sizes": [
+        "sq640",
+        "rect640"
+      ]
+    },
+    {
+      "tag": "yolo26s-i640-s42",
+      "model": "yolo26s",
+      "sizes": [
+        "sq640",
+        "rect640"
+      ]
+    },
+    {
+      "tag": "yolo26n-i960-s42",
+      "model": "yolo26n",
+      "sizes": [
+        "sq960",
+        "rect960"
+      ]
+    },
+    {
+      "tag": "yolo26s-i960-s42",
+      "model": "yolo26s",
+      "sizes": [
+        "sq960",
+        "rect960"
+      ]
+    },
+    {
+      "tag": "yolo26m-i640-s42",
+      "model": "yolo26m",
+      "sizes": [
+        "sq640",
+        "rect640"
+      ]
+    },
+    {
+      "tag": "yolo26s-p20-kdm-i640-s42",
+      "model": "yolo26s",
+      "sizes": [
+        "sq640",
+        "rect640"
+      ]
+    }
+  ],
+  "precisions": [
+    "fp32",
+    "bf16",
+    "int8"
+  ],
+  "resource": {
+    "precisions": [
+      "fp32",
+      "bf16",
+      "int8"
+    ],
+    "edge": {
+      "name": "avx2vnni",
+      "env": {
+        "ONEDNN_MAX_CPU_ISA": "AVX2_VNNI",
+        "OV_CPU_MAX_ISA": "AVX2_VNNI"
+      },
+      "precisions": [
+        "fp32",
+        "int8"
+      ],
+      "forbidden_primitive_tokens": [
+        "amx",
+        "avx512",
+        "avx10",
+        "bf16",
+        "fp16"
+      ]
+    },
+    "threads": 4,
+    "warmup": 20,
+    "passes": 3,
+    "rounds": 3,
+    "seed": 42,
+    "sample_interval_s": 0.02
+  },
+  "parity_max_AP_points": 1.0,
+  "identity": {
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/data/index.json": "803f2e3dac7c05f7cc914742442d84aa196f1bcdb2896b84914c307334607f63",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0/data/gt-val.json": "36512dc53bccfb2597fac21630fb2a2054164ab89cebece78368bac328cc9af4",
+    "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime/cpu_runtimes_20261021/ov_backend.py": "3fd43d3ea411ce2737a33375d7e5da897b773cab831ef9b163e31963e07a132b",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/manifests/wgisd-manifest.json": "b1b6c7a5e542ee8d7e41527733d9d402374c81f749b7b805c4592581b76eda3d"
+  }
+}

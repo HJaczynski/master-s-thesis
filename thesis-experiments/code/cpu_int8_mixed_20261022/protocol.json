@@ -1,0 +1,40 @@
+{
+  "study": "cpu-int8-mixed-20261022",
+  "purpose": "Explain why NNCF INT8 trails OpenVINO BF16 on the Xeon 6520P (per-layer PERF_COUNT) and test mixed INT8/BF16 recipes that target the YOLO26 AP-small loss",
+  "cases": [
+    {"id": "cpu-yolo26n-640", "model": "yolo26n", "target": "cpu", "size": 640, "family": "yolo", "source_case": "cpu-yolo26n-640", "source_accuracy": "accuracy-fp32-4"},
+    {"id": "cpu-yolo26s-640", "model": "yolo26s", "target": "cpu", "size": 640, "family": "yolo", "source_case": "gpu-yolo26s-640", "source_accuracy": "accuracy-onnx-4"}
+  ],
+  "arms": {
+    "ort-fp32":         {"runtime": "onnxruntime", "graph": "source",            "precision_hint": null,   "role": "matched control"},
+    "ov-fp32":          {"runtime": "openvino",    "graph": "fp32-ir",           "precision_hint": "f32",  "role": "runtime parity gate"},
+    "ov-bf16":          {"runtime": "openvino",    "graph": "fp32-ir",           "precision_hint": "bf16", "role": "current best CPU format (cpu-runtimes-20261021)"},
+    "ov-int8":          {"runtime": "openvino",    "graph": "int8-all-ir",       "precision_hint": "f32",  "role": "previous INT8 recipe, reproduced"},
+    "ov-int8-headbf16": {"runtime": "openvino",    "graph": "int8-headfloat-ir", "precision_hint": "bf16", "role": "INT8 backbone/neck, whole /model.<head>/ subgraph excluded from quantisation and run in BF16"},
+    "ov-int8-aac":      {"runtime": "openvino",    "graph": "int8-aac-ir",       "precision_hint": "bf16", "role": "NNCF accuracy-aware INT8 (max 0.5 AP drop on an adaptation12000 subset), reverted layers in BF16"}
+  },
+  "case_arms": {"yolo": ["ort-fp32", "ov-fp32", "ov-bf16", "ov-int8", "ov-int8-headbf16", "ov-int8-aac"]},
+  "graph_stages": {"fp32-ir": "convert", "int8-all-ir": "quantize-all", "int8-headfloat-ir": "quantize-headfloat", "int8-aac-ir": "quantize-aac"},
+  "nncf": {"preset": "MIXED", "target_device": "CPU", "subset_size": 500, "fast_bias_correction": true},
+  "validation_images": 500,
+  "validation_policy": "seeded sample of 500 adaptation12000 (training split) images, checked disjoint from development1000 and calibration500; used only inside NNCF accuracy control",
+  "aac_max_drop": 0.005,
+  "accuracy_images": 1000,
+  "calibration_images": 500,
+  "timing_images": 128,
+  "timing_rounds": 5,
+  "timing_passes": 3,
+  "warmup": 20,
+  "cpu_threads": [1, 4],
+  "seed": 20261022,
+  "reproduction_max_ap_difference_points": 0.2,
+  "reproduction_max_apsmall_difference_points": 0.5,
+  "runtime_max_ap_difference_points": 0.2,
+  "runtime_max_apsmall_difference_points": 0.5,
+  "timing_max_ap_loss_points": 5.0,
+  "selection_target": "versus ov-bf16 at the same thread count: not slower and <=0.5 AP / <=0.5 AP-small loss would make an INT8 variant preferable (3x smaller IR); versus ort-fp32 the practical target of cpu-runtimes-20261021 still applies",
+  "data_policy": "development1000 for accuracy/timing/profiling, calibration500 for PTQ, adaptation12000 subset for accuracy control; no training, no val2017",
+  "timing_scope": "decoded RGB/PIL to COCO-format detections on CPU; preprocess/network/postprocess stamps; excludes disk/JPEG decode",
+  "direct_timing_scope": "runtime call with prepared input including output copy",
+  "profile_scope": "OpenVINO PERF_COUNT per-layer real_time on the 128 timing images after 20 warm-ups; separate compiled model; diagnostic only"
+}

@@ -1,0 +1,1089 @@
+{
+  "study": "p2c-pruning-small-20261026",
+  "purpose": "Phase P2c: GRADUAL structured channel pruning (Torch-Pruning 1.6.1 DepGraph via the P2b engine) of YOLO26s and YOLO11s to 10/20/30/40% (YOLO26s also 50%) MAC reduction with widths rounded to 32, per-step Taylor importance re-estimation and short fine-tunes, a relative per-MAC sensitivity rule for stage caps, BN recalibration, 30-epoch recovery (fine-tune only vs KD-A self-distillation from the dense untouched model; optional larger teacher), collapse gate after recovery, latency gate on stud-3 OpenVINO BF16 network-only, and a comparison with dense YOLO26n / YOLO11n at matched CPU latency",
+  "evidence_motivating_the_design": [
+    "p2b-pruning-20261024 (Slurm 1925287/1925288): one-shot pruning of the nano models collapsed (holdout AP 1.81 YOLO26n / 1.00 YOLO11n after BN recalibration at 16.6% / 24.4% MACs) because the absolute 2-point sensitivity rule capped 11/16 and 9/16 stages at 10%",
+    "prune-latency-probe-20261024 (Slurm 1925294, stud-3, OV BF16 network-only, 4 threads): uniform pruning of YOLO26s gives 0.85x at ~31% MACs, 0.78x at ~46%, 0.72x at ~56%; width rounding to 32 slightly faster than 16; YOLO26n dense 7.9 ms vs YOLO26s 13.0 ms network-only"
+  ],
+  "p2a": {
+    "package": "p2_training_20261023",
+    "recipe_case": "qualify-yolo26n",
+    "recipe_stage": "decide",
+    "note": "Training recipe (epochs, batch, optimiser, augmentation, FP32) read from the P2a protocol.json in the runtime copy; KD-A configuration = P2a arms.KD-A.kd"
+  },
+  "data": {
+    "holdout": {
+      "name": "adaptation-holdout500",
+      "seed": 20261105,
+      "count": 500,
+      "use": "sensitivity, per-step pre-recovery AP and the recipe qualification only; development1000 reserved for the post-recovery collapse gate, the best-level selection and reporting"
+    },
+    "pool": "adaptation12000 minus holdout500 (11,500 images): Taylor importance, BN recalibration, inter-step fine-tunes and the qualification runs (holdout unseen until a 30-epoch run)",
+    "training": "full adaptation12000 for every 30/50-epoch recovery run (budget identical to P2a C: 188 steps/epoch)",
+    "final": "val2017 never read"
+  },
+  "networks": {
+    "yolo26s": {
+      "family": "yolo",
+      "weights": "yolo26s",
+      "size": 640,
+      "end2end": true,
+      "levels": [
+        "P10",
+        "P20",
+        "P30",
+        "P40",
+        "P50"
+      ],
+      "optional_recovery_levels": [
+        "P50"
+      ],
+      "recipe_from": "yolo26s",
+      "nano_reference": "yolo26n",
+      "teachers": {
+        "dense": "yolo26s",
+        "large": "yolo26m"
+      },
+      "sensitivity_stages": [
+        "model.1",
+        "model.2",
+        "model.3",
+        "model.4",
+        "model.5",
+        "model.6",
+        "model.7",
+        "model.8",
+        "model.9",
+        "model.13",
+        "model.16",
+        "model.17",
+        "model.19",
+        "model.20",
+        "model.22",
+        "model.23"
+      ]
+    },
+    "yolo11s": {
+      "family": "yolo",
+      "weights": "yolo11s",
+      "size": 640,
+      "end2end": false,
+      "levels": [
+        "P10",
+        "P20",
+        "P30",
+        "P40"
+      ],
+      "optional_recovery_levels": [],
+      "recipe_from": "yolo26s",
+      "nano_reference": "yolo11n",
+      "teachers": {
+        "dense": "yolo11s",
+        "large": "yolo11m"
+      },
+      "sensitivity_stages": [
+        "model.1",
+        "model.2",
+        "model.3",
+        "model.4",
+        "model.5",
+        "model.6",
+        "model.7",
+        "model.8",
+        "model.9",
+        "model.13",
+        "model.16",
+        "model.17",
+        "model.19",
+        "model.20",
+        "model.22",
+        "model.23"
+      ]
+    },
+    "yolo26n": {
+      "family": "yolo",
+      "weights": "yolo26n",
+      "size": 640,
+      "end2end": true,
+      "role": "dense nano reference (no pruning)"
+    },
+    "yolo11n": {
+      "family": "yolo",
+      "weights": "yolo11n",
+      "size": 640,
+      "end2end": false,
+      "role": "dense nano reference (no pruning)"
+    }
+  },
+  "levels": {
+    "P10": 0.1,
+    "P20": 0.2,
+    "P30": 0.3,
+    "P40": 0.4,
+    "P50": 0.5
+  },
+  "levels_definition": "Pxx = the final step of a k-step trajectory removes >= xx% of the MACs of the converted dense graph (dense-v2), counted by tp.utils.count_ops_and_params at 640; every level is its own trajectory from dense-v2 (equal pre-recovery budget across levels); parameters recorded, not targeted",
+  "pruning": {
+    "torch_pruning_version": "1.6.1",
+    "engine": "p2b_pruning_20261024/p2b_prune.py (C2f/C3k2 -> C2fV2 conversion gate, eval-mode DepGraph, protection list, group enumeration, masked-equivalence gate, BN recalibration) + p2c_gradual.py (cumulative caps, cumulative MAC targets)",
+    "graph": "DepGraph traced in eval mode on [1,3,640,640]",
+    "protected": "stem conv, final 1x1 prediction convs (4*reg_max / nc / anchors*classes outputs), YOLO DFL, whole C2PSA (model.10), every PSABlock/Attention; inputs of protected layers may shrink",
+    "plan_round_to": 32,
+    "sensitivity_round_to": 16,
+    "round_to_reason": "plans: kept widths rounded UP to 32 (latency probe: 32 slightly faster than 16 at equal MACs; 64 cannot reach the targets). Sensitivity measurement: 16, so that a 25% cut is realisable on the 18 (YOLO26s) / 17 (YOLO11s) 64-wide groups (at 32 a 64-wide group can only go to 32, i.e. 50%) - the rounding of the measurement probe must not hide a stage",
+    "importance": "GroupTaylorImportance(group_reduction=mean, normalizer=mean): |w * dL/dw| from the detection loss, BN statistics frozen (P2b definition)",
+    "diagnostic_importance": "GroupMagnitudeImportance(p=2); per-group Spearman vs Taylor recorded (median per step)",
+    "importance_reason": "Taylor is loss-aware and is re-estimated on the fine-tuned network before every step (the network after step i is not the network the first estimate was made on); BN-scale (network slimming) ranks channels well only after L1-sparsity training of the BN gammas, which this budget does not include, and a DepGraph group spans several BNs whose gammas are not comparable; the earlier BN-folded L1 magnitude also failed to predict the YOLO26s model.4 sensitivity (1808689). L2 magnitude is kept as a diagnostic and as the documented fallback for groups with no gradient",
+    "importance_batches": 64,
+    "importance_batch": 16,
+    "importance_seed": 20261026,
+    "importance_data": "pool images with the P2a training augmentation (Ultralytics defaults incl. mosaic); seed = importance_seed + step",
+    "default_cap": 0.5,
+    "sensitivity_ratio": 0.25,
+    "relative_rule": {
+      "per_mac": true,
+      "tiers": [
+        {
+          "min_ratio": 4.0,
+          "cap": 0.1
+        },
+        {
+          "min_ratio": 2.0,
+          "cap": 0.25
+        }
+      ],
+      "min_drop_points": 1.0,
+      "max_capped_fraction": 0.25,
+      "p2b_absolute_points_for_reference": 2.0,
+      "text": "each stage alone loses 25% of its channels (round 16) + BN recalibration; sigma = holdout AP points lost per 1% of dense-v2 MACs removed; r = sigma / median(sigma) over the non-noop stages; r >= 4 -> cap 0.10, 2 <= r < 4 -> cap 0.25, else 0.50; a stage is only capped if its absolute drop exceeds 1.0 point; at most floor(0.25 x non-noop stages) stages (highest r first, i.e. 4 of 16) are capped; caps are CUMULATIVE limits on the fraction of the dense-v2 group width removed over the whole trajectory",
+      "justification": "(1) per-MAC: the allocator trades MACs, so the cost of a stage is AP lost per MAC removed - the absolute rule penalised stages that simply carry many MACs; (2) median-relative: one-shot drops without fine-tuning are large everywhere on converged checkpoints, so an absolute 2-point threshold flagged 11/16 (YOLO26n) and 9/16 (YOLO11n) stages and froze the network (P2b); relative to the median the rule only flags outliers (2x and 4x the median are conventional robust-outlier factors); (3) the 1-point floor (half the old threshold, about 2-3x the expected holdout500 AP noise, inference) prevents capping when every stage is robust; (4) the 25% bound guarantees that >= 75% of stages keep the 0.5 cap, so 40-50% MAC levels stay reachable (P2b local check: two stages at 0.1 and the rest at 0.5 still allowed 49.5% on YOLO26n)"
+    },
+    "bn_recalibration": {
+      "batches": 200,
+      "batch": 16,
+      "seed": 20261025,
+      "method": "reset running stats, momentum=None (cumulative mean), BN-train forward without gradients, momentum restored",
+      "data": "pool images, plain square letterbox (YOLO) / 320 resize (SSD), no augmentation (deployment-like)"
+    },
+    "conversion_tolerance": 1e-05,
+    "masked_equivalence_tolerance": 0.0001,
+    "tolerance_scale": "max|a-b| / max(1, max|a|) per output tensor",
+    "bisection_iterations": 18,
+    "cap_relaxation": {
+      "step": 0.05,
+      "max": 0.75,
+      "rule": "per step: if the cumulative target is unreachable under the caps, every non-reduced cap (0.5) is raised in 0.05 steps up to 0.75 (reduced caps unchanged); recorded in the step receipt; still unreachable at the final step -> level is a curve point only (no recovery)"
+    },
+    "gradual": {
+      "steps": 4,
+      "schedule": "linear in cumulative MAC reduction: step i targets (i/4) x L of the dense-v2 MACs",
+      "ft_epochs": 1,
+      "ft_seed": 1000,
+      "ft_data": "pool (11,500 images, 180 steps of batch 64)",
+      "between_steps": "BN recalibration after every prune, then 1 fine-tune epoch with the qualified recipe (no FT after the last step: recovery follows)",
+      "shared_trajectory": "FT and KD-A recovery arms start from the same final checkpoint, so the arm comparison isolates the recovery method",
+      "reason": "4 steps x 1 epoch: the nano collapse came from removing everything at once with no adaptation; per-level trajectories (not one nested trajectory) give every level the same pre-recovery budget (3 FT epochs), so the accuracy-latency curve compares levels at equal training"
+    },
+    "ablation": {
+      "level": "P30",
+      "round_to": 16,
+      "scope": "latency-only ablation: the final P30 step is re-planned from the same ft.3 checkpoint with round_to 16 (no recovery); pre-recovery holdout AP recorded; timed with the other variants in lat-<net>"
+    },
+    "latency": {
+      "runtime": "OpenVINO 2026.4.1 CPU",
+      "hint": "bf16",
+      "threads": [
+        4,
+        1
+      ],
+      "gate_threads": 4,
+      "images": 64,
+      "rounds": 5,
+      "warmup": 20,
+      "seed": 20261026,
+      "max_ratio_vs_dense_v2": 1.0,
+      "matched_latency_tolerance": 0.03,
+      "scope": "quick in-job estimate on stud-3: network call only (raw-head ONNX, no NMS, no pre/post-processing), all variants (dense, dense-v2, dense nano, every level, the r16 ablation) compiled in one process pinned to 4 cores, seeded shuffled order per round (prune_latency_probe_20261024.time_variants); reportable CPU numbers come from a later p2_eval_cpu_20261024-style evaluation"
+    }
+  },
+  "recovery": {
+    "epochs": "P2a recipe epochs (30); cases tagged -e50 use 50",
+    "seeds": "42 for every level and arm; 43 only at the selected best level (FT and KD-A dense)",
+    "qualification": {
+      "network": "yolo26s",
+      "level": "P30",
+      "post_epochs": 3,
+      "seed": 42,
+      "grid": [
+        {
+          "id": "lr1e-5-frozen",
+          "lr0": 1e-05,
+          "freeze_bn": true,
+          "note": "the P2a matched (J05) recipe"
+        },
+        {
+          "id": "lr1e-4-frozen",
+          "lr0": 0.0001,
+          "freeze_bn": true
+        },
+        {
+          "id": "lr1e-4-update",
+          "lr0": 0.0001,
+          "freeze_bn": false
+        },
+        {
+          "id": "lr1e-3-frozen",
+          "lr0": 0.001,
+          "freeze_bn": true
+        },
+        {
+          "id": "lr1e-3-update",
+          "lr0": 0.001,
+          "freeze_bn": false
+        }
+      ],
+      "tie_points": 0.1,
+      "rule": "highest holdout500 AP after (gradual trajectory to P30 with the grid recipe for the inter-step FT) + 3 epochs on the pool; candidates within 0.1 AP points of the best go to frozen BN, then to the lower LR (P2a J05 rule); the chosen LR/BN is used for the inter-step fine-tunes AND the 30/50-epoch recoveries of YOLO26s and YOLO11s",
+      "reason": "the qualification runs the procedure that is actually used (pruned graph, recalibrated BN, inter-step FT); 1e-5/frozen is the dense P2a recipe and is kept in the grid as the matched reference; 1e-4/1e-3 because pruned graphs usually need more than the converged-model recipe; YOLO11s reuses the YOLO26s decision (as P2b reused YOLO26n's for YOLO11n) to save ~4 GPU-h"
+    },
+    "collapse": {
+      "points": 10.0,
+      "reference": "dense-v2 of the same network, development1000 native AP",
+      "rule": "AFTER recovery: a recovered model that loses > 10 AP points vs its dense-v2 on development1000 fails the collapse stage; a level with no non-collapsed arm is excluded from selection, seed 43, 50 epochs and the comparison curve; pre-recovery AP is recorded per step, never gated",
+      "reason": "10 points is the P2b threshold; for YOLO26s it lies below the dense YOLO26n AP, i.e. such a model is dominated by the nano model anyway"
+    },
+    "frozen_bn_note": "with frozen BN the recovery keeps the recalibrated statistics of the pruned graph"
+  },
+  "kd": {
+    "arm": "KD-A",
+    "config": "P2a protocol arms.KD-A.kd (dhkd, beta 1, tau 1, ld_ratio 0, batch_multiplier) with init/mask seeds from the run seed",
+    "teachers": {
+      "yolo26s": "yolo26s",
+      "yolo11s": "yolo11s",
+      "yolo26m": "yolo26m",
+      "yolo11m": "yolo11m"
+    },
+    "dense_teacher": "the untouched official checkpoint of the SAME model (self-distillation): same Detect head, anchors, strides and decoder; distils exactly the function removed by pruning",
+    "large_teacher": "optional: YOLO26m for YOLO26s, YOLO11m for YOLO11s (fetched once on the login node with p2_training_20261023/fetch_weights.py; URL, bytes and sha256 frozen in the receipt, hashed into every identity that uses it)",
+    "matching": "FT and KD-A at the same level and seed must see identical batch hash lists (checked in select-<net>, reported in compare)"
+  },
+  "evaluation": {
+    "images": 1000,
+    "threads": 4,
+    "opset": 18,
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 100,
+    "export_max_ap_difference_points": 0.2,
+    "export_max_apsmall_difference_points": 0.5,
+    "routes": {
+      "accuracy-native-4": "native PyTorch (YOLO: Ultralytics o2m + NMS; SSD: torchvision postprocess)",
+      "accuracy-onnx-4": "ORT FP32 CPU 4 threads; parity gate vs native (consumed by p2_eval_cpu_20261024 as the reproduction reference)",
+      "accuracy-o2o-native-4": "YOLO26 NMS-free o2o head, accuracy only (Q5)",
+      "holdout": "holdout500 diagnostic"
+    }
+  },
+  "training_threads": 4,
+  "slurm": {
+    "account": "07-dyp-2526-l",
+    "partition": "student",
+    "gres": "gpu:1",
+    "cpus_per_task": 16,
+    "mem": "64G",
+    "min_cpus": 14,
+    "max_concurrent_gpu_jobs": 2,
+    "timing_node": "stud-3"
+  },
+  "selection": {
+    "best_level": "per network, among levels that passed the latency gate and have at least one non-collapsed seed-42 arm: the lowest-latency (4-thread) level whose best seed-42 arm (max of FT, KD-A dense) reaches the dense nano development AP; if no level does, the level with the highest best-arm AP. Seed 43 (FT + KD-A dense), the optional 50-epoch runs and the optional larger-teacher runs use only this level",
+    "large_teacher_s43": "the optional larger-teacher seed-43 run only if its seed-42 run beats KD-A dense at the best level",
+    "comparison": "compare-s42 / compare-final: pruned+recovered s models vs dense nano (untouched; P2a control C s42 listed for reference) at matched latency (+/-3% of the nano 4-thread network-only median); if the nano latency lies between two curve points the AP is linearly interpolated (labelled); if no level reaches it, this is reported with the fastest ratio"
+  },
+  "stop_on_failure": "every stage of a case depends on the earlier ones: the case stops at the first failed stage; dependent cases fail closed at their identity check (missing receipt)",
+  "cases": [
+    {
+      "id": "prep",
+      "kind": "prep",
+      "job": "J01"
+    },
+    {
+      "id": "sens-yolo26s",
+      "kind": "sensitivity",
+      "network": "yolo26s",
+      "job": "J01"
+    },
+    {
+      "id": "sens-yolo11s",
+      "kind": "sensitivity",
+      "network": "yolo11s",
+      "job": "J02"
+    },
+    {
+      "id": "rq-yolo26s-lr1e-5-frozen",
+      "kind": "rqual-arm",
+      "network": "yolo26s",
+      "grid": "lr1e-5-frozen",
+      "job": "J03/J04"
+    },
+    {
+      "id": "rq-yolo26s-lr1e-4-frozen",
+      "kind": "rqual-arm",
+      "network": "yolo26s",
+      "grid": "lr1e-4-frozen",
+      "job": "J03/J04"
+    },
+    {
+      "id": "rq-yolo26s-lr1e-4-update",
+      "kind": "rqual-arm",
+      "network": "yolo26s",
+      "grid": "lr1e-4-update",
+      "job": "J03/J04"
+    },
+    {
+      "id": "rq-yolo26s-lr1e-3-frozen",
+      "kind": "rqual-arm",
+      "network": "yolo26s",
+      "grid": "lr1e-3-frozen",
+      "job": "J03/J04"
+    },
+    {
+      "id": "rq-yolo26s-lr1e-3-update",
+      "kind": "rqual-arm",
+      "network": "yolo26s",
+      "grid": "lr1e-3-update",
+      "job": "J03/J04"
+    },
+    {
+      "id": "rqual-yolo26s",
+      "kind": "rqual",
+      "network": "yolo26s",
+      "job": "J05"
+    },
+    {
+      "id": "traj-yolo26s-p10",
+      "kind": "trajectory",
+      "network": "yolo26s",
+      "level": "P10",
+      "job": "J06/J07"
+    },
+    {
+      "id": "traj-yolo26s-p20",
+      "kind": "trajectory",
+      "network": "yolo26s",
+      "level": "P20",
+      "job": "J06/J07"
+    },
+    {
+      "id": "traj-yolo26s-p30",
+      "kind": "trajectory",
+      "network": "yolo26s",
+      "level": "P30",
+      "job": "J06/J07",
+      "ablation": true
+    },
+    {
+      "id": "traj-yolo26s-p40",
+      "kind": "trajectory",
+      "network": "yolo26s",
+      "level": "P40",
+      "job": "J06/J07"
+    },
+    {
+      "id": "traj-yolo26s-p50",
+      "kind": "trajectory",
+      "network": "yolo26s",
+      "level": "P50",
+      "job": "J06/J07"
+    },
+    {
+      "id": "traj-yolo11s-p10",
+      "kind": "trajectory",
+      "network": "yolo11s",
+      "level": "P10",
+      "job": "J08/J09"
+    },
+    {
+      "id": "traj-yolo11s-p20",
+      "kind": "trajectory",
+      "network": "yolo11s",
+      "level": "P20",
+      "job": "J08/J09"
+    },
+    {
+      "id": "traj-yolo11s-p30",
+      "kind": "trajectory",
+      "network": "yolo11s",
+      "level": "P30",
+      "job": "J08/J09"
+    },
+    {
+      "id": "traj-yolo11s-p40",
+      "kind": "trajectory",
+      "network": "yolo11s",
+      "level": "P40",
+      "job": "J08/J09"
+    },
+    {
+      "id": "dense-v2-yolo26s",
+      "kind": "evaluate",
+      "network": "yolo26s",
+      "job": "J10"
+    },
+    {
+      "id": "dense-yolo26n",
+      "kind": "resolution",
+      "network": "yolo26n",
+      "job": "J10"
+    },
+    {
+      "id": "lat-yolo26s",
+      "kind": "latency",
+      "network": "yolo26s",
+      "job": "J10"
+    },
+    {
+      "id": "dense-v2-yolo11s",
+      "kind": "evaluate",
+      "network": "yolo11s",
+      "job": "J11"
+    },
+    {
+      "id": "dense-yolo11n",
+      "kind": "resolution",
+      "network": "yolo11n",
+      "job": "J11"
+    },
+    {
+      "id": "lat-yolo11s",
+      "kind": "latency",
+      "network": "yolo11s",
+      "job": "J11"
+    },
+    {
+      "id": "rec-yolo26s-p10-s42",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "P10",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo26s-p10-yolo26s-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "P10",
+      "seed": 42,
+      "teacher": "yolo26s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo26s-p20-s42",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "P20",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo26s-p20-yolo26s-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "P20",
+      "seed": 42,
+      "teacher": "yolo26s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo26s-p30-s42",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "P30",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo26s-p30-yolo26s-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "P30",
+      "seed": 42,
+      "teacher": "yolo26s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo26s-p40-s42",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "P40",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo26s-p40-yolo26s-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "P40",
+      "seed": 42,
+      "teacher": "yolo26s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo26s-p50-s42",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "P50",
+      "seed": 42,
+      "job": "R (one case per job)",
+      "optional": true
+    },
+    {
+      "id": "reckd-yolo26s-p50-yolo26s-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "P50",
+      "seed": 42,
+      "teacher": "yolo26s",
+      "job": "R (one case per job)",
+      "optional": true
+    },
+    {
+      "id": "rec-yolo11s-p10-s42",
+      "kind": "recover",
+      "network": "yolo11s",
+      "level": "P10",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo11s-p10-yolo11s-s42",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "P10",
+      "seed": 42,
+      "teacher": "yolo11s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo11s-p20-s42",
+      "kind": "recover",
+      "network": "yolo11s",
+      "level": "P20",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo11s-p20-yolo11s-s42",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "P20",
+      "seed": 42,
+      "teacher": "yolo11s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo11s-p30-s42",
+      "kind": "recover",
+      "network": "yolo11s",
+      "level": "P30",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo11s-p30-yolo11s-s42",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "P30",
+      "seed": 42,
+      "teacher": "yolo11s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "rec-yolo11s-p40-s42",
+      "kind": "recover",
+      "network": "yolo11s",
+      "level": "P40",
+      "seed": 42,
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "reckd-yolo11s-p40-yolo11s-s42",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "P40",
+      "seed": 42,
+      "teacher": "yolo11s",
+      "job": "R (one case per job)"
+    },
+    {
+      "id": "select-yolo26s",
+      "kind": "select",
+      "network": "yolo26s",
+      "job": "J-S"
+    },
+    {
+      "id": "select-yolo11s",
+      "kind": "select",
+      "network": "yolo11s",
+      "job": "J-S"
+    },
+    {
+      "id": "compare-s42",
+      "kind": "compare",
+      "networks": [
+        "yolo26s",
+        "yolo11s"
+      ],
+      "job": "J-S"
+    },
+    {
+      "id": "rec-yolo26s-best-s43",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "best",
+      "seed": 43,
+      "job": "B (best level)"
+    },
+    {
+      "id": "reckd-yolo26s-best-yolo26s-s43",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "best",
+      "seed": 43,
+      "teacher": "yolo26s",
+      "job": "B (best level)"
+    },
+    {
+      "id": "reckd-yolo26s-best-yolo26m-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "best",
+      "seed": 42,
+      "teacher": "yolo26m",
+      "optional": true,
+      "job": "O (larger teacher)"
+    },
+    {
+      "id": "reckd-yolo26s-best-yolo26m-s43",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "best",
+      "seed": 43,
+      "teacher": "yolo26m",
+      "optional": true,
+      "job": "O (larger teacher, only if s42 beats KD-A dense)"
+    },
+    {
+      "id": "rec-yolo26s-best-e50-s42",
+      "kind": "recover",
+      "network": "yolo26s",
+      "level": "best",
+      "seed": 42,
+      "epochs": 50,
+      "optional": true,
+      "job": "E (50 epochs if budget allows)"
+    },
+    {
+      "id": "reckd-yolo26s-best-yolo26s-e50-s42",
+      "kind": "recover-kd",
+      "network": "yolo26s",
+      "level": "best",
+      "seed": 42,
+      "epochs": 50,
+      "teacher": "yolo26s",
+      "optional": true,
+      "job": "E (50 epochs if budget allows)"
+    },
+    {
+      "id": "rec-yolo11s-best-s43",
+      "kind": "recover",
+      "network": "yolo11s",
+      "level": "best",
+      "seed": 43,
+      "job": "B (best level)"
+    },
+    {
+      "id": "reckd-yolo11s-best-yolo11s-s43",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "best",
+      "seed": 43,
+      "teacher": "yolo11s",
+      "job": "B (best level)"
+    },
+    {
+      "id": "reckd-yolo11s-best-yolo11m-s42",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "best",
+      "seed": 42,
+      "teacher": "yolo11m",
+      "optional": true,
+      "job": "O (larger teacher)"
+    },
+    {
+      "id": "reckd-yolo11s-best-yolo11m-s43",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "best",
+      "seed": 43,
+      "teacher": "yolo11m",
+      "optional": true,
+      "job": "O (larger teacher, only if s42 beats KD-A dense)"
+    },
+    {
+      "id": "rec-yolo11s-best-e50-s42",
+      "kind": "recover",
+      "network": "yolo11s",
+      "level": "best",
+      "seed": 42,
+      "epochs": 50,
+      "optional": true,
+      "job": "E (50 epochs if budget allows)"
+    },
+    {
+      "id": "reckd-yolo11s-best-yolo11s-e50-s42",
+      "kind": "recover-kd",
+      "network": "yolo11s",
+      "level": "best",
+      "seed": 42,
+      "epochs": 50,
+      "teacher": "yolo11s",
+      "optional": true,
+      "job": "E (50 epochs if budget allows)"
+    },
+    {
+      "id": "compare-final",
+      "kind": "compare",
+      "networks": [
+        "yolo26s",
+        "yolo11s"
+      ],
+      "final": true,
+      "job": "J-F"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "F0",
+      "script": "login node (stdlib python3)",
+      "time": "-",
+      "cases": [
+        "fetch yolo26m, yolo11m"
+      ],
+      "after": [],
+      "estimate": "1-3 min",
+      "optional": true,
+      "note": "fetch_teachers.sh; only needed for the optional larger-teacher cases"
+    },
+    {
+      "id": "J01",
+      "script": "job_gpu.sh",
+      "time": "04:00:00",
+      "cases": [
+        "prep",
+        "sens-yolo26s"
+      ],
+      "after": [],
+      "estimate": "60-90 min GPU"
+    },
+    {
+      "id": "J02",
+      "script": "job_gpu.sh",
+      "time": "04:00:00",
+      "cases": [
+        "sens-yolo11s"
+      ],
+      "after": [
+        "J01"
+      ],
+      "estimate": "50-80 min GPU"
+    },
+    {
+      "id": "J03",
+      "script": "job_gpu.sh",
+      "time": "06:00:00",
+      "cases": [
+        "rq-yolo26s-lr1e-5-frozen",
+        "rq-yolo26s-lr1e-4-frozen",
+        "rq-yolo26s-lr1e-4-update"
+      ],
+      "after": [
+        "J01"
+      ],
+      "estimate": "2-3 h GPU (3 arms x 40-60 min)"
+    },
+    {
+      "id": "J04",
+      "script": "job_gpu.sh",
+      "time": "05:00:00",
+      "cases": [
+        "rq-yolo26s-lr1e-3-frozen",
+        "rq-yolo26s-lr1e-3-update"
+      ],
+      "after": [
+        "J01"
+      ],
+      "estimate": "1.5-2 h GPU (2 arms x 40-60 min)"
+    },
+    {
+      "id": "J05",
+      "script": "job_gpu.sh",
+      "time": "00:30:00",
+      "cases": [
+        "rqual-yolo26s"
+      ],
+      "after": [
+        "J03",
+        "J04"
+      ],
+      "estimate": "< 5 min (decision only)"
+    },
+    {
+      "id": "J06",
+      "script": "job_gpu.sh",
+      "time": "05:00:00",
+      "cases": [
+        "traj-yolo26s-p10",
+        "traj-yolo26s-p20",
+        "traj-yolo26s-p30"
+      ],
+      "after": [
+        "J05"
+      ],
+      "estimate": "2-3 h GPU (3 x 35-55 min, + r16 ablation)"
+    },
+    {
+      "id": "J07",
+      "script": "job_gpu.sh",
+      "time": "04:00:00",
+      "cases": [
+        "traj-yolo26s-p40",
+        "traj-yolo26s-p50"
+      ],
+      "after": [
+        "J05"
+      ],
+      "estimate": "1.2-2 h GPU"
+    },
+    {
+      "id": "J08",
+      "script": "job_gpu.sh",
+      "time": "04:00:00",
+      "cases": [
+        "traj-yolo11s-p10",
+        "traj-yolo11s-p20"
+      ],
+      "after": [
+        "J02",
+        "J05"
+      ],
+      "estimate": "1.2-2 h GPU"
+    },
+    {
+      "id": "J09",
+      "script": "job_gpu.sh",
+      "time": "04:00:00",
+      "cases": [
+        "traj-yolo11s-p30",
+        "traj-yolo11s-p40"
+      ],
+      "after": [
+        "J02",
+        "J05"
+      ],
+      "estimate": "1.2-2 h GPU"
+    },
+    {
+      "id": "J10",
+      "script": "job_stud3.sh",
+      "time": "03:00:00",
+      "cases": [
+        "dense-v2-yolo26s",
+        "dense-yolo26n",
+        "lat-yolo26s"
+      ],
+      "after": [
+        "J06",
+        "J07"
+      ],
+      "estimate": "40-70 min (stud-3; dense evals on GPU, latency on 4 pinned cores)"
+    },
+    {
+      "id": "J11",
+      "script": "job_stud3.sh",
+      "time": "03:00:00",
+      "cases": [
+        "dense-v2-yolo11s",
+        "dense-yolo11n",
+        "lat-yolo11s"
+      ],
+      "after": [
+        "J08",
+        "J09"
+      ],
+      "estimate": "40-70 min (stud-3)"
+    },
+    {
+      "id": "R01-R08",
+      "script": "job_gpu.sh",
+      "time": "08:00:00",
+      "cases": [
+        "rec-yolo26s-p10-s42",
+        "reckd-yolo26s-p10-yolo26s-s42",
+        "rec-yolo26s-p20-s42",
+        "reckd-yolo26s-p20-yolo26s-s42",
+        "rec-yolo26s-p30-s42",
+        "reckd-yolo26s-p30-yolo26s-s42",
+        "rec-yolo26s-p40-s42",
+        "reckd-yolo26s-p40-yolo26s-s42"
+      ],
+      "after": [
+        "J10"
+      ],
+      "estimate": "8 jobs, ONE case each, 50-90 min each (FT 35-60 min train + ~15 min eval; KD +10-25%)",
+      "note": "submit as 8 single-case jobs; only levels in lat-yolo26s gate levels_passing (others fail closed in 1 min)"
+    },
+    {
+      "id": "R09-R10",
+      "script": "job_gpu.sh",
+      "time": "08:00:00",
+      "cases": [
+        "rec-yolo26s-p50-s42",
+        "reckd-yolo26s-p50-yolo26s-s42"
+      ],
+      "after": [
+        "J10"
+      ],
+      "estimate": "2 jobs, 50-90 min each",
+      "optional": true,
+      "note": "P50 recovery is optional (budget); it enters selection only if completed"
+    },
+    {
+      "id": "R11-R18",
+      "script": "job_gpu.sh",
+      "time": "08:00:00",
+      "cases": [
+        "rec-yolo11s-p10-s42",
+        "reckd-yolo11s-p10-yolo11s-s42",
+        "rec-yolo11s-p20-s42",
+        "reckd-yolo11s-p20-yolo11s-s42",
+        "rec-yolo11s-p30-s42",
+        "reckd-yolo11s-p30-yolo11s-s42",
+        "rec-yolo11s-p40-s42",
+        "reckd-yolo11s-p40-yolo11s-s42"
+      ],
+      "after": [
+        "J11"
+      ],
+      "estimate": "8 jobs, 50-90 min each"
+    },
+    {
+      "id": "J12",
+      "script": "job_gpu.sh",
+      "time": "00:30:00",
+      "cases": [
+        "select-yolo26s",
+        "select-yolo11s",
+        "compare-s42"
+      ],
+      "after": [
+        "R01-R08",
+        "R11-R18"
+      ],
+      "estimate": "< 5 min"
+    },
+    {
+      "id": "B01-B04",
+      "script": "job_gpu.sh",
+      "time": "08:00:00",
+      "cases": [
+        "rec-yolo26s-best-s43",
+        "reckd-yolo26s-best-yolo26s-s43",
+        "rec-yolo11s-best-s43",
+        "reckd-yolo11s-best-yolo11s-s43"
+      ],
+      "after": [
+        "J12"
+      ],
+      "estimate": "4 jobs, 50-90 min each"
+    },
+    {
+      "id": "O01-O02",
+      "script": "job_gpu.sh",
+      "time": "08:00:00",
+      "cases": [
+        "reckd-yolo26s-best-yolo26m-s42",
+        "reckd-yolo11s-best-yolo11m-s42"
+      ],
+      "after": [
+        "J12",
+        "F0"
+      ],
+      "estimate": "2 jobs, 60-110 min each",
+      "optional": true
+    },
+    {
+      "id": "O03-O04",
+      "script": "job_gpu.sh",
+      "time": "08:00:00",
+      "cases": [
+        "reckd-yolo26s-best-yolo26m-s43",
+        "reckd-yolo11s-best-yolo11m-s43"
+      ],
+      "after": [
+        "O01-O02"
+      ],
+      "estimate": "2 jobs, 60-110 min each",
+      "optional": true,
+      "note": "only for a network whose larger-teacher s42 run beats its KD-A dense s42 run"
+    },
+    {
+      "id": "E01-E04",
+      "script": "job_gpu.sh",
+      "time": "12:00:00",
+      "cases": [
+        "rec-yolo26s-best-e50-s42",
+        "reckd-yolo26s-best-yolo26s-e50-s42",
+        "rec-yolo11s-best-e50-s42",
+        "reckd-yolo11s-best-yolo11s-e50-s42"
+      ],
+      "after": [
+        "J12"
+      ],
+      "estimate": "4 jobs, 80-140 min each",
+      "optional": true
+    },
+    {
+      "id": "J13",
+      "script": "job_gpu.sh",
+      "time": "00:30:00",
+      "cases": [
+        "compare-final"
+      ],
+      "after": [
+        "B01-B04"
+      ],
+      "estimate": "< 5 min",
+      "note": "run after every optional job that will be included has finished (compare-final hashes whatever receipts exist)"
+    }
+  ],
+  "gpu_budget_estimate": {
+    "basis": "P2a 30-epoch nano runs took 27-39 min on one RTX PRO 6000 (about 0.3 s/step at batch 64, i.e. loader-bound with 12 workers); YOLO26s/YOLO11s have about 3.4-3.7x the MACs of the nano models; estimated FP32 (TF32 off) GPU compute about 0.1-0.15 s/step for s models, so the 12-worker mosaic loader likely stays the bottleneck. ESTIMATES, to be replaced by the measured wall_seconds in the first train receipts",
+    "per_30_epoch_run": "FT 35-60 min; KD-A dense teacher 40-70 min; KD-A larger teacher 50-90 min; + ~15 min export/accuracy (dev1000 native/ORT/o2o, holdout)",
+    "core_gpu_hours": {
+      "sensitivity": "2-3",
+      "recipe_qualification": "3.5-5",
+      "trajectories (9 levels)": "5.5-8",
+      "dense evals + latency (stud-3)": "1.5-2.5",
+      "seed-42 recovery (16 runs, P10-P40)": "14-22",
+      "seed-43 best level (4 runs)": "3.5-5.5",
+      "total": "about 30-46 GPU-h"
+    },
+    "optional_gpu_hours": {
+      "P50 recovery (2 runs)": "1.7-3",
+      "larger teacher (2-4 runs)": "2-7",
+      "50 epochs (4 runs)": "5.5-9.5"
+    },
+    "wall_clock": "with 2 concurrent GPU jobs about 16-24 h of running time for the core plan, plus queue waits (13 h waits were observed)"
+  }
+}

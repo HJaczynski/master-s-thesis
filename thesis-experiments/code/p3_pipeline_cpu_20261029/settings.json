@@ -1,0 +1,35 @@
+{
+ "study_root": "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029",
+ "p2c_study_root": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026",
+ "p1a_study_root": "/home2/faculty/hjaczynski/cpu-runtimes-20261021",
+ "reference_study_root": "/home2/faculty/hjaczynski/cpu-deploy-v2-20261026",
+ "nncf_python": "/home2/faculty/hjaczynski/thesis-nncf-20261021/.venv/bin/python",
+ "environment_files": [
+  "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/uv.lock",
+  "/home2/faculty/hjaczynski/thesis-openvino-20261021/overlay-freeze.txt",
+  "/home2/faculty/hjaczynski/thesis-openvino-20261021/locked-constraints.txt",
+  "/home2/faculty/hjaczynski/thesis-nncf-20261021/freeze.txt",
+  "/home2/faculty/hjaczynski/thesis-nncf-20261021/freeze-with-pycocotools.txt"
+ ],
+ "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+ "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+ "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+ "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+ "account": "07-dyp-2526-l",
+ "partition": "student",
+ "node": "stud-3",
+ "expected_packages": {
+  "torch": "2.13.0+cu130",
+  "ultralytics": "8.4.152",
+  "onnxruntime": "1.23.2",
+  "onnx": "1.22.0",
+  "onnxslim": "0.1.96",
+  "numpy": "2.5.3",
+  "openvino": "2026.4.1"
+ },
+ "expected_nncf_packages": {
+  "openvino": "2026.4.1",
+  "nncf": "3.4.0"
+ },
+ "note": "Runtime = copy of the frozen cpu-deploy-v2-20261026/runtime tree plus this package. Interpreter = thesis-openvino-20261021 overlay venv (no Torch-Pruning needed: no model is built, only exported graphs are read). NNCF in thesis-nncf-20261021. p2c receipts are read only (never written). reference_study_root (cpu-deploy-v2) is read only by summarize, for informational cross-study columns; it is not part of the identity."
+}

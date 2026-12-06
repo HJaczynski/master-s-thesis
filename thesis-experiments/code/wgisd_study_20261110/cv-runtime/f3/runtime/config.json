@@ -1,0 +1,279 @@
+{
+  "study": "wgisd-study-20261110",
+  "source": "/home2/faculty/hjaczynski/grape-data-20261102/yolo",
+  "size": 640,
+  "device": "0",
+  "train": {
+    "imgsz": 640,
+    "batch": 16,
+    "nbs": 16,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "lrf": 0.1,
+    "cos_lr": true,
+    "warmup_epochs": 3.0,
+    "warmup_bias_lr": 0.0,
+    "warmup_momentum": 0.8,
+    "amp": false,
+    "deterministic": true,
+    "val": true,
+    "plots": false,
+    "save": true,
+    "save_period": -1,
+    "patience": 0,
+    "cache": false,
+    "rect": false,
+    "multi_scale": 0.0,
+    "close_mosaic": 10,
+    "mosaic": 1.0,
+    "mixup": 0.0,
+    "cutmix": 0.0,
+    "copy_paste": 0.0,
+    "degrees": 0.0,
+    "translate": 0.1,
+    "scale": 0.5,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "flipud": 0.0,
+    "fliplr": 0.5,
+    "bgr": 0.0,
+    "hsv_h": 0.015,
+    "hsv_s": 0.7,
+    "hsv_v": 0.4,
+    "compile": false,
+    "channels_last": false,
+    "quantize": 32,
+    "max_det": 300,
+    "fraction": 1.0,
+    "single_cls": false,
+    "cls_pw": 0.0,
+    "box": 7.5,
+    "cls": 0.5,
+    "dfl": 1.5,
+    "pretrained": true,
+    "resume": false,
+    "workers": 8,
+    "task": "detect",
+    "verbose": true,
+    "epochs": 100,
+    "seed": 42,
+    "optimizer": "SGD",
+    "lr0": 0.01
+  },
+  "pruning": {
+    "steps": 4,
+    "plan_round_to": 32,
+    "sensitivity_round_to": 16,
+    "sensitivity_ratio": 0.25,
+    "default_cap": 0.5,
+    "relative_rule": {
+      "per_mac": true,
+      "tiers": [
+        {
+          "min_ratio": 4.0,
+          "cap": 0.1
+        },
+        {
+          "min_ratio": 2.0,
+          "cap": 0.25
+        }
+      ],
+      "min_drop_points": 1.0,
+      "max_capped_fraction": 0.25
+    },
+    "importance_batches": 24,
+    "importance_batch": 16,
+    "importance_seed": 20261026,
+    "recalibration_batches": 12,
+    "recalibration_batch": 16,
+    "recalibration_seed": 20261025,
+    "conversion_tolerance": 1e-05,
+    "masked_equivalence_tolerance": 0.0001,
+    "bisection_iterations": 18,
+    "cap_relaxation": {
+      "step": 0.05,
+      "max": 0.75
+    },
+    "gradual": {
+      "ft_epochs": 10,
+      "ft_lr0": 0.001,
+      "ft_seed": 1000
+    },
+    "caps_override": {
+      "model.1": 0.25,
+      "model.16": 0.25,
+      "model.19": 0.25
+    },
+    "caps_source": "step-5 relative caps of YOLO26s on the study validation split (pruning/yolo26s/caps.json, capped stages model.1, model.16, model.19)"
+  },
+  "kd": {
+    "config": {
+      "method": "dhkd",
+      "beta": 1.0,
+      "tau": 1.0,
+      "ld_ratio": 0.0,
+      "batch_multiplier": true
+    },
+    "mask_seed_offset": 1000
+  },
+  "collapse_points": 10.0,
+  "smoke": {
+    "seed": 42,
+    "train": {
+      "epochs": 2,
+      "batch": 2,
+      "nbs": 2,
+      "workers": 2,
+      "close_mosaic": 0
+    },
+    "pruning": {
+      "importance_batches": 1,
+      "importance_batch": 2,
+      "recalibration_batches": 2,
+      "recalibration_batch": 2,
+      "sensitivity_stage_limit": 2,
+      "level_fraction_override": 0.08,
+      "gradual": {
+        "ft_epochs": 1,
+        "ft_lr0": 0.001,
+        "ft_seed": 1000
+      }
+    }
+  },
+  "frozen_engine": {
+    "p2_kd.py": "793da9eceafc5926b150484fb926a51ffdc023ac43c83d5555500dbf712ab4a5",
+    "p2b_prune.py": "99b2781427b08c9e4487f4239540b3dc80699697c94a7fa113b16a1510d5ce7f",
+    "p2b_modules.py": "f4c353a685879d3204ca210183530d9526a70a4d2096258d5e0cf13406238023",
+    "p2c_gradual.py": "7f98c0e614ae2b66df07cfdb1e77f117ae1894543af3903a4037fefc5af9fd9d",
+    "source": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026/runtime"
+  },
+  "selection": "last",
+  "smoke_root": "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f0",
+  "weights": {
+    "yolo26n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo26n.pt",
+    "yolo26s": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt",
+    "yolo26m": "/home2/faculty/hjaczynski/thesis-models/yolo26/yolo26m.pt"
+  },
+  "runs": [
+    [
+      "yolo26n",
+      640,
+      42
+    ],
+    [
+      "yolo26s",
+      640,
+      42
+    ],
+    [
+      "yolo26n",
+      960,
+      42
+    ],
+    [
+      "yolo26s",
+      960,
+      42
+    ],
+    [
+      "yolo26m",
+      640,
+      42
+    ]
+  ],
+  "networks": {
+    "yolo26s": {
+      "level": "P20",
+      "fraction": 0.2,
+      "dense_tag": "yolo26s-i640-s42",
+      "sensitivity_stages": [
+        "model.1",
+        "model.2",
+        "model.3",
+        "model.4",
+        "model.5",
+        "model.6",
+        "model.7",
+        "model.8",
+        "model.9",
+        "model.13",
+        "model.16",
+        "model.17",
+        "model.19",
+        "model.20",
+        "model.22",
+        "model.23"
+      ],
+      "kd_teachers": {
+        "kd": "yolo26s-i640-s42",
+        "kdm": "yolo26m-i640-s42"
+      }
+    }
+  },
+  "recover_runs": [
+    [
+      "yolo26s",
+      "kd",
+      42
+    ],
+    [
+      "yolo26s",
+      "kdm",
+      42
+    ]
+  ],
+  "dense_kd": {
+    "students": {
+      "yolo26n-kds": {
+        "student": "yolo26n",
+        "dense_tag": "yolo26n-i640-s42",
+        "teacher_tag": "yolo26s-i640-s42"
+      },
+      "yolo26s-kds": {
+        "student": "yolo26s",
+        "dense_tag": "yolo26s-i640-s42",
+        "teacher_tag": "yolo26s-i640-s42"
+      },
+      "yolo26n-kdm": {
+        "student": "yolo26n",
+        "dense_tag": "yolo26n-i640-s42",
+        "teacher_tag": "yolo26m-i640-s42"
+      },
+      "yolo26s-kdm": {
+        "student": "yolo26s",
+        "dense_tag": "yolo26s-i640-s42",
+        "teacher_tag": "yolo26m-i640-s42"
+      }
+    },
+    "runs": [
+      [
+        "yolo26n-kds",
+        42
+      ],
+      [
+        "yolo26s-kds",
+        42
+      ],
+      [
+        "yolo26n-kdm",
+        42
+      ],
+      [
+        "yolo26s-kdm",
+        42
+      ]
+    ]
+  },
+  "root": "/home2/faculty/hjaczynski/wgisd-study-20261110/cv/f3",
+  "fold": 3,
+  "identity": {
+    "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo26n.pt": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+    "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "/home2/faculty/hjaczynski/thesis-models/yolo26/yolo26m.pt": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/manifests/wgisd-manifest.json": "b1b6c7a5e542ee8d7e41527733d9d402374c81f749b7b805c4592581b76eda3d",
+    "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/.venv/lib/python3.12/site-packages/ultralytics/engine/trainer.py": "2eda410e0bfb8b65cb46eb975c465c5b62b0f3a3dad5a54967d6e9e1fcabecc7",
+    "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/.venv/lib/python3.12/site-packages/ultralytics/engine/validator.py": "3c34fed7b2974dd7054e0a800a3edc6c6f11b277ca4f5d80dadeaaf65903412e",
+    "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/.venv/lib/python3.12/site-packages/ultralytics/nn/distill_model.py": "fe77f5d519c948614a0060e525a9c5537ae7f826a7fe5baee7274a15e9eaa75c",
+    "/home2/faculty/hjaczynski/thesis-pruning-20261023/site/torch_pruning/__init__.py": "0deb1204c5814bd26196e403a07974f63e8263d067d83e60e953abb40b9f08fb"
+  }
+}

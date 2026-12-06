@@ -1,0 +1,633 @@
+{
+  "study": "p2b-pruning-20261024",
+  "purpose": "Phase P2b: structured channel pruning (Torch-Pruning 1.6.1 DepGraph, group Taylor importance, global allocation with sensitivity-derived per-stage caps, round_to 16) with BN recalibration, recovery fine-tuning matched to the P2a control budget, and pruning + KD-A recovery with the dense YOLO26n teacher, for YOLO26n, YOLO11n and SSDLite320-MobileNetV3 (design docs/p2-distillation-pruning-design-2026-10-22.md sections 4, 5, 7a)",
+  "p2a": {
+    "package": "p2_training_20261023",
+    "recipe_case": "qualify-yolo26n",
+    "recipe_stage": "decide",
+    "control_cases": {
+      "yolo26n": "yolo26n-c-s<seed>",
+      "yolo11n": "yolo11n-c-s<seed>"
+    },
+    "note": "Recipe (epochs, batch, optimiser, augmentation) is read from the P2a protocol.json in the runtime copy; the dense control C is P2a yolo26n-c-s<seed> (same data, budget, augmentation and seeds)"
+  },
+  "data": {
+    "holdout": {
+      "name": "adaptation-holdout500",
+      "seed": 20261105,
+      "count": 500,
+      "use": "P2b pruning sensitivity, pre-recovery screening and recovery-recipe qualification only (decision Q8); development1000 reserved for selection"
+    },
+    "pool": "adaptation12000 minus holdout500 (11,500 images): Taylor importance, BN recalibration and the 5-epoch qualification runs, so the holdout is unseen until a 30-epoch run",
+    "training": "full adaptation12000 for every 30-epoch run (identical to P2a C)",
+    "final": "val2017 never read"
+  },
+  "networks": {
+    "yolo26n": {
+      "family": "yolo",
+      "weights": "yolo26n",
+      "size": 640,
+      "end2end": true,
+      "levels": [
+        "P25",
+        "P40",
+        "P55"
+      ],
+      "recipe_from": "yolo26n",
+      "sensitivity_stages": [
+        "model.1",
+        "model.2",
+        "model.3",
+        "model.4",
+        "model.5",
+        "model.6",
+        "model.7",
+        "model.8",
+        "model.9",
+        "model.13",
+        "model.16",
+        "model.17",
+        "model.19",
+        "model.20",
+        "model.22",
+        "model.23"
+      ]
+    },
+    "yolo11n": {
+      "family": "yolo",
+      "weights": "yolo11n",
+      "size": 640,
+      "end2end": false,
+      "levels": [
+        "P25",
+        "P40"
+      ],
+      "recipe_from": "yolo26n",
+      "sensitivity_stages": [
+        "model.1",
+        "model.2",
+        "model.3",
+        "model.4",
+        "model.5",
+        "model.6",
+        "model.7",
+        "model.8",
+        "model.9",
+        "model.13",
+        "model.16",
+        "model.17",
+        "model.19",
+        "model.20",
+        "model.22",
+        "model.23"
+      ]
+    },
+    "ssdlite": {
+      "family": "ssd",
+      "weights": "ssdlite320",
+      "size": 320,
+      "end2end": false,
+      "levels": [
+        "P25",
+        "P40"
+      ],
+      "recipe_from": "ssdlite",
+      "sensitivity_stages": [
+        "backbone.extra.0",
+        "backbone.extra.1",
+        "backbone.extra.2",
+        "backbone.extra.3",
+        "backbone.features.0.2",
+        "backbone.features.0.3",
+        "backbone.features.0.4",
+        "backbone.features.0.5",
+        "backbone.features.0.6",
+        "backbone.features.0.7",
+        "backbone.features.0.8",
+        "backbone.features.0.9",
+        "backbone.features.0.10",
+        "backbone.features.0.11",
+        "backbone.features.0.12",
+        "backbone.features.0.13",
+        "backbone.features.1.0",
+        "backbone.features.1.1",
+        "backbone.features.1.2",
+        "backbone.features.1.3"
+      ],
+      "sensitivity_excluded": [
+        "head.classification_head",
+        "head.regression_head"
+      ]
+    }
+  },
+  "levels": {
+    "P25": 0.25,
+    "P40": 0.4,
+    "P55": 0.55
+  },
+  "levels_definition": "Pxx = smallest global importance threshold whose capped, round_to-16 plan removes >= xx% of the MACs of the converted dense graph (dense-v2), counted by tp.utils.count_ops_and_params at the network input size (640 YOLO, 320 SSDLite); parameter reduction recorded, not targeted",
+  "pruning": {
+    "torch_pruning_version": "1.6.1",
+    "graph": "DepGraph traced in eval mode on [1,3,S,S]",
+    "round_to": 16,
+    "importance": "GroupTaylorImportance(group_reduction=mean, normalizer=mean): |w * dL/dw| from the detection loss, BN statistics frozen",
+    "diagnostic_importance": "GroupMagnitudeImportance(p=2); per-group Spearman vs Taylor recorded",
+    "importance_batches": 64,
+    "importance_batch": 16,
+    "importance_seed": 20261024,
+    "importance_data": "pool images with the P2a training augmentation (YOLO: Ultralytics defaults incl. mosaic; SSD: RandomIoUCrop + flip)",
+    "default_cap": 0.5,
+    "sensitive_cap": 0.1,
+    "sensitivity_ratio": 0.25,
+    "sensitivity_drop_points": 2.0,
+    "bn_recalibration": {
+      "batches": 200,
+      "batch": 16,
+      "seed": 20261025,
+      "method": "reset running stats, momentum=None (cumulative mean), BN-train forward without gradients, momentum restored",
+      "data": "pool images, plain square letterbox (YOLO) / 320 resize (SSD), no augmentation (deployment-like)"
+    },
+    "conversion_tolerance": 1e-05,
+    "masked_equivalence_tolerance": 0.0001,
+    "tolerance_scale": "max|a-b| / max(1, max|a|) per output tensor",
+    "bisection_iterations": 18,
+    "protected": "stem conv, final 1x1 prediction convs (4*reg_max / nc / anchors*classes outputs), YOLO DFL, whole C2PSA (model.10), every PSABlock/Attention; inputs of protected layers may shrink",
+    "collapse_level": "P25",
+    "collapse_gate_points": 10.0,
+    "latency": {
+      "runtime": "OpenVINO 2026.4.1 CPU",
+      "hint": "bf16",
+      "threads": 4,
+      "images": 128,
+      "rounds": 3,
+      "warmup": 20,
+      "seed": 20261024,
+      "advisory_ratio": 0.9,
+      "max_ratio_for_recovery": 1.0,
+      "scope": "quick estimate in the GPU job on stud-3 (process pinned to 4 cores), holdout images, all variants in one process; reportable numbers come from p2_eval_cpu_20261024"
+    },
+    "cap_relaxation": {
+      "step": 0.05,
+      "max": 0.75,
+      "rule": "if a level is unreachable under the measured caps, every non-sensitive cap (default 0.5) is raised in 0.05 steps up to 0.75 until reachable (sensitive 0.1 caps unchanged); recorded in level.<Pxx>.json; still unreachable -> maximal plan kept as a curve point, excluded from recovery by the gate",
+      "reason": "local check on official YOLO26n: with model.2/model.4 capped at 0.1 and all others at 0.5 the maximal MAC reduction is 49.5% (58.4% with no sensitive stage), so P55 can be unreachable"
+    }
+  },
+  "recovery": {
+    "seeds": [
+      42,
+      43
+    ],
+    "epochs": "P2a recipe epochs (30) for YOLO; ssd.epochs (30) for SSDLite",
+    "qualification": {
+      "yolo26n": {
+        "level": "P40",
+        "epochs": 5,
+        "seed": 42,
+        "grid": [
+          {
+            "id": "lr1e-5-frozen",
+            "lr0": 1e-05,
+            "freeze_bn": true
+          },
+          {
+            "id": "lr1e-5-update",
+            "lr0": 1e-05,
+            "freeze_bn": false
+          },
+          {
+            "id": "lr1e-4-frozen",
+            "lr0": 0.0001,
+            "freeze_bn": true
+          },
+          {
+            "id": "lr1e-4-update",
+            "lr0": 0.0001,
+            "freeze_bn": false
+          },
+          {
+            "id": "lr1e-3-frozen",
+            "lr0": 0.001,
+            "freeze_bn": true
+          },
+          {
+            "id": "lr1e-3-update",
+            "lr0": 0.001,
+            "freeze_bn": false
+          }
+        ],
+        "tie_points": 0.1,
+        "rule": "highest holdout500 AP; candidates within 0.1 AP points of the best go to frozen BN, then to the lower LR (P2a J05 rule); applied to every YOLO26n and YOLO11n recovery and KD-recovery run",
+        "metric": "holdout500 native AP after 5 epochs on the pool"
+      },
+      "ssdlite": {
+        "level": "P40",
+        "epochs": 5,
+        "seed": 42,
+        "grid": [
+          {
+            "id": "lr1e-4-frozen",
+            "lr0": 0.0001,
+            "freeze_bn": true
+          },
+          {
+            "id": "lr1e-4-update",
+            "lr0": 0.0001,
+            "freeze_bn": false
+          },
+          {
+            "id": "lr1e-3-frozen",
+            "lr0": 0.001,
+            "freeze_bn": true
+          },
+          {
+            "id": "lr1e-3-update",
+            "lr0": 0.001,
+            "freeze_bn": false
+          },
+          {
+            "id": "lr1e-2-frozen",
+            "lr0": 0.01,
+            "freeze_bn": true
+          },
+          {
+            "id": "lr1e-2-update",
+            "lr0": 0.01,
+            "freeze_bn": false
+          }
+        ],
+        "tie_points": 0.1,
+        "rule": "as YOLO; applied to the dense SSDLite control and every SSDLite recovery run (matched recipe)",
+        "metric": "holdout500 native AP after 5 epochs on the pool"
+      }
+    },
+    "frozen_bn_note": "with frozen BN the recovery keeps the recalibrated statistics of the pruned graph"
+  },
+  "kd": {
+    "arm": "KD-A",
+    "config": "P2a protocol arms.KD-A.kd (dhkd, beta 1, tau 1, batch_multiplier) with init/mask seeds from the run seed",
+    "teachers": {
+      "dense": "yolo26n",
+      "yolo26s": "yolo26s"
+    },
+    "justification": "the dense (unpruned) YOLO26n is the network the pruned student was cut from: same Detect head, same 8,400 anchors and strides, same o2m decoder; KD-A then distils exactly the function removed by pruning (self-distillation for recovery) without the capacity gap or cross-model score calibration of YOLO26s, which was negative for the dense student (-0.25 AP, P2a s42); YOLO26s kept as an optional second-teacher arm"
+  },
+  "ssd": {
+    "epochs": 30,
+    "batch": 64,
+    "optimizer": "SGD",
+    "momentum": 0.9,
+    "nesterov": false,
+    "weight_decay": 4e-05,
+    "lrf": 0.1,
+    "cos_lr": "Ultralytics one-cycle per-epoch formula",
+    "warmup": 0,
+    "clip_grad_norm": 10.0,
+    "workers": 12,
+    "augmentation": "RandomIoUCrop (images with boxes) + RandomHorizontalFlip(0.5) + 320x320 resize (torchvision reference ssdlite policy)",
+    "precision": "FP32",
+    "kd": "not run: no practical torchvision teacher with matching anchors except the dense SSDLite itself (optional follow-up, decision Q9)"
+  },
+  "evaluation": {
+    "images": 1000,
+    "threads": 4,
+    "opset": 18,
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 100,
+    "export_max_ap_difference_points": 0.2,
+    "export_max_apsmall_difference_points": 0.5,
+    "routes": {
+      "accuracy-native-4": "native PyTorch (YOLO: Ultralytics o2m + NMS; SSD: torchvision postprocess)",
+      "accuracy-onnx-4": "ORT FP32 CPU 4 threads; parity gate vs native (consumed by p2_eval_cpu_20261024 as the reproduction reference)",
+      "accuracy-o2o-native-4": "YOLO26 NMS-free o2o head, accuracy only (Q5)",
+      "holdout": "holdout500 diagnostic"
+    }
+  },
+  "training_threads": 4,
+  "stop_on_failure": [
+    "convert",
+    "holdout-dense",
+    "gate",
+    "decide",
+    "train"
+  ],
+  "slurm": {
+    "account": "07-dyp-2526-l",
+    "partition": "student",
+    "gres": "gpu:1",
+    "cpus_per_task": 16,
+    "mem": "64G",
+    "min_cpus": 14,
+    "time": {
+      "prep+sens": "04:00:00",
+      "prune": "04:00:00",
+      "rqual": "06:00:00",
+      "train": "08:00:00",
+      "evaluate": "02:00:00"
+    }
+  },
+  "selection": {
+    "pruned_carried_forward": "design 5: OV BF16 4-thread median <= 0.90x dense-v2 and AP >= AP(C) - 0.5 and AP-small >= AP-small(C) - 0.5 for both seeds; otherwise a trade-off point on the accuracy-latency curve (decision Q7: the curve is sufficient)",
+    "pruned_kd_carried_forward": "beats Rec(Pxx) at the same level for both seeds with latency unchanged",
+    "seed42_early_stop": "an arm losing to its control at seed 42 is not run at seed 43 unless time remains"
+  },
+  "cases": [
+    {
+      "id": "prep",
+      "kind": "prep",
+      "job": "J17a"
+    },
+    {
+      "id": "sens-yolo26n",
+      "kind": "sensitivity",
+      "network": "yolo26n",
+      "job": "J18"
+    },
+    {
+      "id": "prune-yolo26n",
+      "kind": "prune",
+      "network": "yolo26n",
+      "job": "J19"
+    },
+    {
+      "id": "dense-v2-yolo26n",
+      "kind": "evaluate",
+      "network": "yolo26n",
+      "job": "J19 (control)"
+    },
+    {
+      "id": "rqual-yolo26n",
+      "kind": "rqual",
+      "network": "yolo26n",
+      "job": "J19b"
+    },
+    {
+      "id": "res-yolo26n-512",
+      "kind": "resolution",
+      "network": "yolo26n",
+      "size": 512,
+      "job": "J19c (resolution baseline)"
+    },
+    {
+      "id": "res-yolo26n-480",
+      "kind": "resolution",
+      "network": "yolo26n",
+      "size": 480,
+      "optional": true,
+      "job": "J19c (480 also exists as small-detectors gpu-yolo26n-480)"
+    },
+    {
+      "id": "rec-yolo26n-p25-s42",
+      "kind": "recover",
+      "network": "yolo26n",
+      "level": "P25",
+      "seed": 42,
+      "job": "J20-J25"
+    },
+    {
+      "id": "rec-yolo26n-p25-s43",
+      "kind": "recover",
+      "network": "yolo26n",
+      "level": "P25",
+      "seed": 43,
+      "job": "J20-J25"
+    },
+    {
+      "id": "rec-yolo26n-p40-s42",
+      "kind": "recover",
+      "network": "yolo26n",
+      "level": "P40",
+      "seed": 42,
+      "job": "J20-J25"
+    },
+    {
+      "id": "rec-yolo26n-p40-s43",
+      "kind": "recover",
+      "network": "yolo26n",
+      "level": "P40",
+      "seed": 43,
+      "job": "J20-J25"
+    },
+    {
+      "id": "rec-yolo26n-p55-s42",
+      "kind": "recover",
+      "network": "yolo26n",
+      "level": "P55",
+      "seed": 42,
+      "job": "J20-J25"
+    },
+    {
+      "id": "rec-yolo26n-p55-s43",
+      "kind": "recover",
+      "network": "yolo26n",
+      "level": "P55",
+      "seed": 43,
+      "job": "J20-J25"
+    },
+    {
+      "id": "reckd-yolo26n-p25-dense-s42",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P25",
+      "seed": 42,
+      "teacher": "dense",
+      "job": "J32-J35 (best 1-2 levels only)"
+    },
+    {
+      "id": "reckd-yolo26n-p25-dense-s43",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P25",
+      "seed": 43,
+      "teacher": "dense",
+      "job": "J32-J35 (best 1-2 levels only)"
+    },
+    {
+      "id": "reckd-yolo26n-p40-dense-s42",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P40",
+      "seed": 42,
+      "teacher": "dense",
+      "job": "J32-J35 (best 1-2 levels only)"
+    },
+    {
+      "id": "reckd-yolo26n-p40-dense-s43",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P40",
+      "seed": 43,
+      "teacher": "dense",
+      "job": "J32-J35 (best 1-2 levels only)"
+    },
+    {
+      "id": "reckd-yolo26n-p55-dense-s42",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P55",
+      "seed": 42,
+      "teacher": "dense",
+      "job": "J32-J35 (best 1-2 levels only)"
+    },
+    {
+      "id": "reckd-yolo26n-p55-dense-s43",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P55",
+      "seed": 43,
+      "teacher": "dense",
+      "job": "J32-J35 (best 1-2 levels only)"
+    },
+    {
+      "id": "reckd-yolo26n-p40-yolo26s-s42",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P40",
+      "seed": 42,
+      "teacher": "yolo26s",
+      "optional": true,
+      "job": "opt (second teacher)"
+    },
+    {
+      "id": "reckd-yolo26n-p40-yolo26s-s43",
+      "kind": "recover-kd",
+      "network": "yolo26n",
+      "level": "P40",
+      "seed": 43,
+      "teacher": "yolo26s",
+      "optional": true,
+      "job": "opt (second teacher)"
+    },
+    {
+      "id": "c2-yolo26n-s42",
+      "kind": "control-r",
+      "network": "yolo26n",
+      "seed": 42,
+      "optional": true,
+      "job": "opt (only if rqual recipe != J05 recipe)"
+    },
+    {
+      "id": "c2-yolo26n-s43",
+      "kind": "control-r",
+      "network": "yolo26n",
+      "seed": 43,
+      "optional": true,
+      "job": "opt (only if rqual recipe != J05 recipe)"
+    },
+    {
+      "id": "sens-yolo11n",
+      "kind": "sensitivity",
+      "network": "yolo11n",
+      "job": "J27a"
+    },
+    {
+      "id": "prune-yolo11n",
+      "kind": "prune",
+      "network": "yolo11n",
+      "job": "J27b"
+    },
+    {
+      "id": "dense-v2-yolo11n",
+      "kind": "evaluate",
+      "network": "yolo11n",
+      "job": "J27b (control)"
+    },
+    {
+      "id": "rec-yolo11n-p25-s42",
+      "kind": "recover",
+      "network": "yolo11n",
+      "level": "P25",
+      "seed": 42,
+      "job": "J28-J31"
+    },
+    {
+      "id": "rec-yolo11n-p25-s43",
+      "kind": "recover",
+      "network": "yolo11n",
+      "level": "P25",
+      "seed": 43,
+      "job": "J28-J31"
+    },
+    {
+      "id": "rec-yolo11n-p40-s42",
+      "kind": "recover",
+      "network": "yolo11n",
+      "level": "P40",
+      "seed": 42,
+      "job": "J28-J31"
+    },
+    {
+      "id": "rec-yolo11n-p40-s43",
+      "kind": "recover",
+      "network": "yolo11n",
+      "level": "P40",
+      "seed": 43,
+      "job": "J28-J31"
+    },
+    {
+      "id": "sens-ssdlite",
+      "kind": "sensitivity",
+      "network": "ssdlite",
+      "job": "S1"
+    },
+    {
+      "id": "prune-ssdlite",
+      "kind": "prune",
+      "network": "ssdlite",
+      "job": "S2"
+    },
+    {
+      "id": "rqual-ssdlite",
+      "kind": "rqual",
+      "network": "ssdlite",
+      "job": "S3"
+    },
+    {
+      "id": "ssd-c-s42",
+      "kind": "ssd-control",
+      "network": "ssdlite",
+      "seed": 42,
+      "job": "S4"
+    },
+    {
+      "id": "ssd-c-s43",
+      "kind": "ssd-control",
+      "network": "ssdlite",
+      "seed": 43,
+      "job": "S4"
+    },
+    {
+      "id": "rec-ssdlite-p25-s42",
+      "kind": "recover",
+      "network": "ssdlite",
+      "level": "P25",
+      "seed": 42,
+      "job": "S5"
+    },
+    {
+      "id": "rec-ssdlite-p25-s43",
+      "kind": "recover",
+      "network": "ssdlite",
+      "level": "P25",
+      "seed": 43,
+      "job": "S5"
+    },
+    {
+      "id": "rec-ssdlite-p40-s42",
+      "kind": "recover",
+      "network": "ssdlite",
+      "level": "P40",
+      "seed": 42,
+      "job": "S5"
+    },
+    {
+      "id": "rec-ssdlite-p40-s43",
+      "kind": "recover",
+      "network": "ssdlite",
+      "level": "P40",
+      "seed": 43,
+      "job": "S5"
+    }
+  ]
+}

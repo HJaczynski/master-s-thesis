@@ -1,0 +1,184 @@
+{
+  "study": "wgisd-study-20261110",
+  "root": "/home2/faculty/hjaczynski/wgisd-study-20261110",
+  "source": "/home2/faculty/hjaczynski/grape-data-20261102/yolo",
+  "ov_runtime": "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime",
+  "exports": [
+    {
+      "tag": "yolo26n-i640-s42",
+      "model": "yolo26n",
+      "sizes": [
+        1280,
+        960,
+        640,
+        480,
+        320,
+        224,
+        160
+      ]
+    },
+    {
+      "tag": "yolo11n-i640-s42",
+      "model": "yolo11n",
+      "sizes": [
+        1280,
+        960,
+        640,
+        480,
+        320,
+        224,
+        160
+      ]
+    },
+    {
+      "tag": "yolo26s-i640-s42",
+      "model": "yolo26s",
+      "sizes": [
+        1280,
+        960,
+        640,
+        480,
+        320,
+        224,
+        160
+      ]
+    },
+    {
+      "tag": "yolo11s-i640-s42",
+      "model": "yolo11s",
+      "sizes": [
+        1280,
+        960,
+        640,
+        480,
+        320,
+        224,
+        160
+      ]
+    },
+    {
+      "tag": "yolo26n-i640-s43",
+      "model": "yolo26n",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo26n-i640-s44",
+      "model": "yolo26n",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo11n-i640-s43",
+      "model": "yolo11n",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo11n-i640-s44",
+      "model": "yolo11n",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo26s-i640-s43",
+      "model": "yolo26s",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo26s-i640-s44",
+      "model": "yolo26s",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo11s-i640-s43",
+      "model": "yolo11s",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo11s-i640-s44",
+      "model": "yolo11s",
+      "sizes": [
+        640
+      ]
+    },
+    {
+      "tag": "yolo26n-i1280-s42",
+      "model": "yolo26n",
+      "sizes": [
+        1280
+      ]
+    },
+    {
+      "tag": "yolo26s-i1280-s42",
+      "model": "yolo26s",
+      "sizes": [
+        1280
+      ]
+    }
+  ],
+  "precisions": [
+    "fp32",
+    "bf16",
+    "int8"
+  ],
+  "resource": {
+    "tags": [
+      "yolo26n-i640-s42",
+      "yolo11n-i640-s42",
+      "yolo26s-i640-s42",
+      "yolo11s-i640-s42"
+    ],
+    "sizes": [
+      320,
+      640,
+      1280
+    ],
+    "precisions": [
+      "fp32",
+      "bf16",
+      "int8"
+    ],
+    "edge": {
+      "name": "avx2vnni",
+      "env": {
+        "ONEDNN_MAX_CPU_ISA": "AVX2_VNNI",
+        "OV_CPU_MAX_ISA": "AVX2_VNNI"
+      },
+      "precisions": [
+        "fp32",
+        "int8"
+      ],
+      "forbidden_primitive_tokens": [
+        "amx",
+        "avx512",
+        "avx10",
+        "bf16",
+        "fp16"
+      ]
+    },
+    "threads": 4,
+    "warmup": 20,
+    "passes": 3,
+    "rounds": 3,
+    "seed": 42,
+    "sample_interval_s": 0.02
+  },
+  "parity_max_AP_points": 1.0,
+  "identity": {
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/data/index.json": "cefc3201cbfeed0de6d9c5669abc72f71a3e1ea1548437d7af096f728b6e3de6",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/data/gt-val.json": "e7c8d20b04f0ca32ec70e2c1827be50099792cf0cebe8836950a3f423a7d08e9",
+    "/home2/faculty/hjaczynski/p3-pipeline-cpu-20261029/runtime/cpu_runtimes_20261021/ov_backend.py": "3fd43d3ea411ce2737a33375d7e5da897b773cab831ef9b163e31963e07a132b",
+    "/home2/faculty/hjaczynski/wgisd-study-20261110/manifests/wgisd-manifest.json": "b1b6c7a5e542ee8d7e41527733d9d402374c81f749b7b805c4592581b76eda3d"
+  }
+}

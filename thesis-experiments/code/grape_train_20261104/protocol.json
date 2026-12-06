@@ -1,0 +1,298 @@
+{
+  "study": "grape-train-20261104",
+  "purpose": "Dense grape-bunch baselines (YOLO26n/s, YOLO11n/s fine-tuned from COCO to one class) and the dense KD-A control for the nano models; tests whether the COCO P2a conclusions transfer to the UAV grape domain.",
+  "data": {
+    "source": "grape-data-20261102 (frozen; read only). GrapeMOTS 2023 video-level split + Bodegas Terras Gauda 2021 (btg) + Embrapa WGISD (eval only, CC BY-NC-SA)",
+    "train_split": "train_all",
+    "recipe_check_train_split": "train_all",
+    "val_split": "val",
+    "report_splits": [
+      "val",
+      "test",
+      "btg",
+      "wgisd"
+    ],
+    "base_splits": [
+      "train",
+      "val",
+      "test",
+      "btg",
+      "wgisd"
+    ],
+    "note": "train_all = every frame of the 7 train videos (2,829 frames); train = stride-7 subset (408). Selection (recipe check, any choice) uses val only; test/btg/wgisd are reported, never used to choose."
+  },
+  "models": {
+    "yolo26n": {
+      "family": "yolo26",
+      "teacher": "yolo26s",
+      "end2end": true
+    },
+    "yolo26s": {
+      "family": "yolo26",
+      "teacher": null,
+      "end2end": true
+    },
+    "yolo11n": {
+      "family": "yolo11",
+      "teacher": "yolo11s",
+      "end2end": false
+    },
+    "yolo11s": {
+      "family": "yolo11",
+      "teacher": null,
+      "end2end": false
+    }
+  },
+  "recipe": {
+    "epochs": 30,
+    "train_threads": 4,
+    "mask_seed_offset": 1000,
+    "freeze_bn": false,
+    "ultralytics": {
+      "imgsz": 1280,
+      "batch": 16,
+      "nbs": 16,
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "lrf": 0.1,
+      "cos_lr": true,
+      "warmup_epochs": 1.0,
+      "warmup_bias_lr": 0.0,
+      "warmup_momentum": 0.8,
+      "amp": false,
+      "deterministic": true,
+      "val": false,
+      "plots": false,
+      "save": false,
+      "save_period": -1,
+      "patience": 0,
+      "cache": false,
+      "rect": false,
+      "multi_scale": 0.0,
+      "close_mosaic": 10,
+      "mosaic": 1.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "degrees": 0.0,
+      "translate": 0.1,
+      "scale": 0.5,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.5,
+      "bgr": 0.0,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "compile": false,
+      "channels_last": false,
+      "quantize": 32,
+      "max_det": 300,
+      "fraction": 1.0,
+      "single_cls": false,
+      "cls_pw": 0.0,
+      "box": 7.5,
+      "cls": 0.5,
+      "dfl": 1.5,
+      "pretrained": true,
+      "resume": false,
+      "workers": 12,
+      "task": "detect",
+      "verbose": true
+    },
+    "optimizer_and_lr": "chosen by recipe2-yolo26n/completed/decide.json (v2; v1 recipe-yolo26n failed) and applied unchanged to every model, seed and arm, including any augmentation overrides of the chosen arm",
+    "notes": [
+      "COCO P2a recipe family (Nesterov SGD momentum 0.9, wd 5e-4 unscaled because batch == nbs, cosine to lrf 0.1, no accumulation, FP32, deterministic, final-epoch EMA, no Ultralytics validation, no best.pt), Ultralytics default augmentation (as approved for P2).",
+      "Domain fine-tuning differences from the COCO 'preserve' recipe (lr 1e-5, frozen BN): new nc=1 classification outputs, BN statistics update, LR/optimizer chosen by the recipe check, 1-epoch linear warm-up (bias LR from 0, momentum from 0.8) applied identically to every arm.",
+      "imgsz 1280 / batch 16 = the pixels per step of COCO P2a (640 / 64); 30 epochs as in P2a/P2c (P2c: 50 epochs gave no gain)."
+    ]
+  },
+  "recipe_check": {
+    "case": "recipe2-yolo26n",
+    "model": "yolo26n",
+    "seed": 42,
+    "train_split": "train_all",
+    "epochs": 30,
+    "eval_split": "val",
+    "eval_size": 1280,
+    "grid": [
+      {
+        "id": "sgd-1e-3",
+        "optimizer": "SGD",
+        "lr0": 0.001,
+        "note": "P2c pruned-graph recovery LR (BN update)"
+      },
+      {
+        "id": "sgd-1e-2",
+        "optimizer": "SGD",
+        "lr0": 0.01,
+        "note": "Ultralytics SGD default LR"
+      },
+      {
+        "id": "adamw-2e-3",
+        "optimizer": "AdamW",
+        "lr0": 0.002,
+        "note": "Ultralytics optimizer=auto choice for nc=1 short runs (lr0 = 0.002*5/(4+nc))"
+      },
+      {
+        "id": "sgd-1e-2-aug",
+        "optimizer": "SGD",
+        "lr0": 0.01,
+        "overrides": {
+          "hsv_v": 0.7,
+          "hsv_s": 0.9,
+          "scale": 0.7
+        },
+        "note": "stronger photometric/scale augmentation (brightness range for backlit/low-contrast videos); last in grid so ties go to the default-augmentation arms"
+      }
+    ],
+    "rule": "Highest val AP (COCO AP@[.5:.95], native, 1280). Arms within tie_points of the best are tied; ties go to the earliest grid entry (SGD before AdamW, lower LR first). The chosen arm must reach val AP >= min_AP.",
+    "tie_points": 0.3,
+    "min_AP": 0.05,
+    "budget_note": "v2 (DEVIATION-20261106): production budget, 30 epochs x 177 steps = 5,310 steps on train_all (2,829 frames); same rule, tie_points and min_AP as v1.",
+    "superseded_v1": {
+      "case": "recipe-yolo26n",
+      "train_split": "train",
+      "epochs": 60,
+      "outcome": "failed: every arm below min_AP (best sgd-1e-3 val AP 0.017)",
+      "diagnosis": "labels verified aligned (per-frame shift search: median best shift 0,0 for all 11 videos); sgd-1e-2 checkpoint scores mAP50 0.86-0.94 on its own training videos vs 0.001-0.25 on held-out videos -> overfitting on 408 frames / 7 videos plus a lighting gap (backlit videos absent from train)",
+      "note": "kept unchanged on disk; see DEVIATION-20261106.md"
+    }
+  },
+  "kd": {
+    "arm": "KD-A",
+    "config": {
+      "method": "dhkd",
+      "beta": 1.0,
+      "tau": 1.0,
+      "ld_ratio": 0.0,
+      "batch_multiplier": true
+    },
+    "source": "p2_training_20261023 protocol arms.KD-A, unchanged (teacher = the grape-fine-tuned same-family s model, seed 42)",
+    "control": "dense-<student>-s42: same GrapeTrainer code path, recipe, seed, data, epochs; detection loss only. Matching is checked: identical initial student hash and identical batch-hash list."
+  },
+  "evaluation": {
+    "splits": [
+      "val",
+      "test",
+      "btg",
+      "wgisd"
+    ],
+    "sizes": [
+      1280,
+      960,
+      640
+    ],
+    "per_video_splits": [
+      "test",
+      "btg"
+    ],
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 300,
+    "route": "Ultralytics native predict, square letterbox (rect=False), o2m + NMS, FP32, GPU",
+    "metrics": "pycocotools COCOeval bbox via paper_diagnostics.coco_accuracy (AP, AP50, AP75, APsmall, ...); areas in stored-image pixels (1280 long side)"
+  },
+  "export": {
+    "sizes": [
+      1280,
+      960,
+      640
+    ],
+    "opset": 18,
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 300,
+    "applies_to": "seed-42 dense and KD students",
+    "onnx_check": {
+      "split": "val",
+      "size": 1280,
+      "threads": 8,
+      "max_abs_AP_points": 1.0
+    }
+  },
+  "slurm": {
+    "min_cpus": 16
+  },
+  "cases": [
+    {
+      "id": "prep",
+      "kind": "prep",
+      "splits": [
+        "train",
+        "val",
+        "test",
+        "btg",
+        "wgisd"
+      ]
+    },
+    {
+      "id": "prep-train_all",
+      "kind": "prep",
+      "splits": [
+        "train_all"
+      ]
+    },
+    {
+      "id": "recipe-yolo26n",
+      "kind": "recipe"
+    },
+    {
+      "id": "recipe2-yolo26n",
+      "kind": "recipe"
+    },
+    {
+      "id": "dense-yolo26n-s42",
+      "kind": "dense",
+      "model": "yolo26n",
+      "seed": 42
+    },
+    {
+      "id": "dense-yolo26s-s42",
+      "kind": "dense",
+      "model": "yolo26s",
+      "seed": 42
+    },
+    {
+      "id": "dense-yolo11n-s42",
+      "kind": "dense",
+      "model": "yolo11n",
+      "seed": 42
+    },
+    {
+      "id": "dense-yolo11s-s42",
+      "kind": "dense",
+      "model": "yolo11s",
+      "seed": 42
+    },
+    {
+      "id": "dense-yolo26n-s43",
+      "kind": "dense",
+      "model": "yolo26n",
+      "seed": 43
+    },
+    {
+      "id": "dense-yolo26s-s43",
+      "kind": "dense",
+      "model": "yolo26s",
+      "seed": 43
+    },
+    {
+      "id": "kd-yolo26n-s42",
+      "kind": "kd",
+      "model": "yolo26n",
+      "seed": 42,
+      "teacher_case": "dense-yolo26s-s42",
+      "control_case": "dense-yolo26n-s42"
+    },
+    {
+      "id": "kd-yolo11n-s42",
+      "kind": "kd",
+      "model": "yolo11n",
+      "seed": 42,
+      "teacher_case": "dense-yolo11s-s42",
+      "control_case": "dense-yolo11n-s42"
+    }
+  ]
+}

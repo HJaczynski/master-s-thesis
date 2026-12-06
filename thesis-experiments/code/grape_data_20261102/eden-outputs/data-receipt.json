@@ -1,0 +1,513 @@
+{
+ "study": "grape-data-20261102",
+ "builder": "/home2/faculty/hjaczynski/grape-data-20261102/runtime/build.py",
+ "builder_sha256": "c71aab5ecaf38ff8ac74a61011ccc5b003662f082b2142751a4b22d3d5dc1e75",
+ "scripts_sha256": {
+  "analyze.py": "d802d47299dc5eeb87c065a5d0d606c7986a9963e2255f75aaa2a4583ae9c09b",
+  "build.py": "c71aab5ecaf38ff8ac74a61011ccc5b003662f082b2142751a4b22d3d5dc1e75",
+  "build_job.sh": "6d67c6a4d78047578279c3363d5247fb33f1e40e1f9d834b6b1740d6c213429f",
+  "cleanup_approved.sh": "f50cac947712a3649e66b6ff0f0e0ded810a20c0099ed18c533be4bea8e671f7",
+  "holder.sh": "b46412693e539f52dae45070f83cff1b51d098846e9a1baba4b460ace2e569eb",
+  "list_zip.py": "8dbde69eb8403aefa6459792941435d977720420c3e5e083b80fe587aa24f410",
+  "make_splits.py": "09c5a9657fb2174679dfb7e61f7f76d28f68778b0ee1de25d2742bb1de524e96",
+  "receipt.py": "5de0880bba34b7f1f47f56105815c96c5c01ecd9492b066ca042820645a62490",
+  "scan.py": "d018c9ae0972744bc130678fc4767772f328a62dff72112d29fd7cc776358575",
+  "scan_driver.sh": "26c358a74b91d05348da8dec0927bcc9285446af83e1e609d465615afd1ea43c",
+  "scan_wgisd.py": "dda5a7cea8a92ebbcbf1dca4793340eecaeb57cf9c02e062ced5a1d6ae88038b",
+  "space_audit.sh": "bac1bc616905a6654441179b05a5c1413fb502fdbabe863ed79a675aac296f30",
+  "space_audit_detail.sh": "5e4ff0a37511c2e1f8a6429202fbb3816e57c6c53c66e2bb3981138e6d8969fc",
+  "splits_job.sh": "9e235be73cc9d9dd0eaf6dac240313956cee269ced9b2d739f03bd0603d07aed",
+  "venv_audit.sh": "66428ec05ccb2ccec530c9fe5e7d5b3b35a8ec76a09a6e8f2aed709f230bff88",
+  "venv_refs.sh": "b3de4344ce7b880c62e8aac99ea7d2208f0bdc8c91f266dddaab26ed8f7a757a",
+  "worker.sh": "abb39417c9af0ccc0a0c10fe4dc6cd6c79318ebc4945c116432aef786a88f514"
+ },
+ "counts": {
+  "btg": {
+   "images": 664,
+   "boxes": 4889,
+   "empty_images": 0,
+   "videos": 29,
+   "jpeg_bytes": 411133112
+  },
+  "test": {
+   "images": 262,
+   "boxes": 3008,
+   "empty_images": 0,
+   "videos": 2,
+   "jpeg_bytes": 166262992
+  },
+  "train": {
+   "images": 408,
+   "boxes": 11028,
+   "empty_images": 0,
+   "videos": 7,
+   "jpeg_bytes": 278577608
+  },
+  "val": {
+   "images": 158,
+   "boxes": 2479,
+   "empty_images": 0,
+   "videos": 2,
+   "jpeg_bytes": 100897947
+  },
+  "wgisd": {
+   "images": 300,
+   "boxes": 4431,
+   "empty_images": 0,
+   "videos": 1,
+   "jpeg_bytes": 162831618
+  }
+ },
+ "split_videos": {
+  "btg": {
+   "videos": [
+    "row_4.2_1",
+    "row_4.3_2",
+    "row_4.4_2",
+    "row_4.4_4",
+    "row_6.1_1",
+    "row_6.1_2",
+    "row_6.1_3",
+    "row_6.1_4",
+    "row_6.2_1",
+    "row_6.2_2",
+    "row_6.3",
+    "row_7.1_1",
+    "row_7.1_2",
+    "row_7.1_3",
+    "row_7.1_4",
+    "row_7.2_1",
+    "row_7.2_2",
+    "row_7.2_3",
+    "row_7.2_4",
+    "row_7.3_1",
+    "row_7.3_2",
+    "row_7.3_3",
+    "row_7.3_4",
+    "row_7.4_1",
+    "row_7.4_2",
+    "row_8_1",
+    "row_8_2",
+    "row_8_3",
+    "row_8_4"
+   ]
+  },
+  "test": {
+   "videos": [
+    "NoPathPlanning_2",
+    "PathPlanning_1"
+   ]
+  },
+  "train": {
+   "videos": [
+    "NoPathPlanning_3",
+    "PathPlanning_3",
+    "PathPlanning_4",
+    "PathPlanning_5",
+    "PathPlanning_6",
+    "PathPlanning_7",
+    "PathPlanning_8"
+   ]
+  },
+  "val": {
+   "videos": [
+    "NoPathPlanning_1",
+    "PathPlanning_2"
+   ]
+  },
+  "wgisd": {
+   "videos": [
+    "wgisd"
+   ]
+  }
+ },
+ "split_policy": "Fix splits and frame sampling (step 3) and freeze the manifests.\n\nStride rule (per source family): S = max over its videos of s_v, where s_v is the smallest lag\n(in annotated-frame steps) at which the median IoU of the same bunch (same instance id) between\nframes r and r+lag is below IOU_MAX, i.e. a typical bunch box has moved by about its own size.\nSampled frames: ranks 0, S, 2S, ... of the paired (image+mask) frames of each video.\n\nGrapeMOTS video split: exhaustive search over all assignments of the videos to train/val/test\n(3^n). Constraints: every split non-empty; if feasible val and test each contain at least one\nPathPlanning and one NoPathPlanning video. Objective: squared deviation of each split's share\nof sampled bunch boxes from the target (0.70/0.15/0.15); ties broken by the share of sampled\nframes, then lexicographically. Bodegas Terras Gauda -> split 'btg' (cross-campaign test),\nEmbrapa WGISD -> split 'wgisd' (evaluation only, CC BY-NC-SA 4.0), all images.\n\nOutputs (in --out): manifest-<split>.json per split, splits.json (assignment, policy, sha256 of\nevery manifest), and the stride table.",
+ "family_strides": {
+  "grapemots": 7,
+  "terras-gauda": 1
+ },
+ "iou_max": 0.05,
+ "grapemots_assignment": {
+  "NoPathPlanning_1": "val",
+  "NoPathPlanning_2": "test",
+  "NoPathPlanning_3": "train",
+  "PathPlanning_1": "test",
+  "PathPlanning_2": "val",
+  "PathPlanning_3": "train",
+  "PathPlanning_4": "train",
+  "PathPlanning_5": "train",
+  "PathPlanning_6": "train",
+  "PathPlanning_7": "train",
+  "PathPlanning_8": "train"
+ },
+ "box_share": {
+  "train": 0.6678,
+  "val": 0.1501,
+  "test": 0.1821
+ },
+ "frame_share": {
+  "train": 0.4928,
+  "val": 0.1908,
+  "test": 0.3164
+ },
+ "mode_constraint_satisfied": true,
+ "inputs": {
+  "manifests": {
+   "manifest-train.json": {
+    "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/manifest-train.json",
+    "sha256": "88c6016bca7a7a75b431e4db90b03168d36b5f666554dc5d882e7873a42c9992"
+   },
+   "manifest-val.json": {
+    "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/manifest-val.json",
+    "sha256": "ad5ace6c50cd5b55266d0a9ff319469cac65e0e9ca15cb67d5ce45e5e5784e23"
+   },
+   "manifest-test.json": {
+    "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/manifest-test.json",
+    "sha256": "d6538a3f054ef82abeb3d240e80bffb7f812fca07ae25cb887aca359a2645ed3"
+   },
+   "manifest-btg.json": {
+    "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/manifest-btg.json",
+    "sha256": "b57f1e6bc7852af43040812c7df6fc56458e77bd11d21dc2a8376ed528908e8f"
+   },
+   "manifest-wgisd.json": {
+    "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/manifest-wgisd.json",
+    "sha256": "b6712c4bcef39647a22488d94ab2c85dc21e13d7f69e2fd6d547ae31ecf145c6"
+   }
+  },
+  "splits_json": {
+   "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/splits.json",
+   "sha256": "8de4d5be7829df908c62b6c72f6e9d57849a018fb0aa270741ffcfc5f8a91a5a"
+  },
+  "source_zips": {
+   "embrapa-wgisd/wgisd-1.0.0.zip": {
+    "md5": "0385e9c392c1704b81593d4c791f8227",
+    "size": 1312351989,
+    "url": "https://zenodo.org/api/records/3361736/files/thsant/wgisd-1.0.0.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/NoPathPlanning_1.zip": {
+    "md5": "dad8cd171332d182117bb40681ec8347",
+    "size": 13658262184,
+    "url": "https://zenodo.org/api/records/10625595/files/NoPathPlanning_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/NoPathPlanning_2.zip": {
+    "md5": "2a25e4d158751a230df869b386b8d10d",
+    "size": 15335793560,
+    "url": "https://zenodo.org/api/records/10625595/files/NoPathPlanning_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/NoPathPlanning_3.zip": {
+    "md5": "12d731f808a489c235a55c5e10c15964",
+    "size": 16700635542,
+    "url": "https://zenodo.org/api/records/10625595/files/NoPathPlanning_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_1.zip": {
+    "md5": "fe26ab1bc6fd47e038d7ee4298309ece",
+    "size": 4045010621,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_2.zip": {
+    "md5": "ad238fdd3e786cf01555458da7c1fa59",
+    "size": 3551596605,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_3.zip": {
+    "md5": "05db1591e916cb2d68ddd1ec77796846",
+    "size": 1860617298,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_4.zip": {
+    "md5": "de1151e4b38d4aec1cb8d947705e1feb",
+    "size": 6620858783,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_4.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_5.zip": {
+    "md5": "3914960fc85446c1ba99d5a12289d9b3",
+    "size": 4598378566,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_5.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_6.zip": {
+    "md5": "2666d9b8f0bdeb4ea9b532391184d0d4",
+    "size": 4886383291,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_6.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_7.zip": {
+    "md5": "00b84f36665b22f2504e21f9a3cb7710",
+    "size": 3423821006,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_7.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "grapemots/PathPlanning_8.zip": {
+    "md5": "5e8c5f65c70761b444de21b2dd7c54ea",
+    "size": 6146992554,
+    "url": "https://zenodo.org/api/records/10625595/files/PathPlanning_8.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_4.2_1.zip": {
+    "md5": "61eab0537d92a5ce966104ad3b93e884",
+    "size": 463021301,
+    "url": "https://zenodo.org/api/records/7330951/files/row_4.2_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_4.3_2.zip": {
+    "md5": "5311ea94f8e3ee8c9f7389158dcefed9",
+    "size": 341418313,
+    "url": "https://zenodo.org/api/records/7330951/files/row_4.3_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_4.4_2.zip": {
+    "md5": "1e58fb26bace4abc82c3ef50d2e15529",
+    "size": 392137564,
+    "url": "https://zenodo.org/api/records/7330951/files/row_4.4_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_4.4_4.zip": {
+    "md5": "ea4c6811f3d9175e85b9d4fa86dbaa78",
+    "size": 477749468,
+    "url": "https://zenodo.org/api/records/7330951/files/row_4.4_4.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.1_1.zip": {
+    "md5": "114cc312784260cb350edd9ec8d6654b",
+    "size": 522057329,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.1_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.1_2.zip": {
+    "md5": "d6120453845984cef68a1da3a517944b",
+    "size": 426183559,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.1_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.1_3.zip": {
+    "md5": "529bd49f37cd02c432a5a63c55756785",
+    "size": 511892842,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.1_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.1_4.zip": {
+    "md5": "74198db0d74be325c1234b949515de7c",
+    "size": 390316996,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.1_4.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.2_1.zip": {
+    "md5": "ed33557dff2737e7bddc2e9a041602ca",
+    "size": 528588281,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.2_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.2_2.zip": {
+    "md5": "9bbc092028f2439b693c82da9521d8a6",
+    "size": 518417380,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.2_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_6.3.zip": {
+    "md5": "ab5d9603d6bc2454b279c771989f961e",
+    "size": 509553951,
+    "url": "https://zenodo.org/api/records/7330951/files/row_6.3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.1_1.zip": {
+    "md5": "9c4ac5ce6ff932e516e1c54bc7045e34",
+    "size": 524575439,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.1_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.1_2.zip": {
+    "md5": "e6bbf1d9125eea4036b0148687264b05",
+    "size": 498211530,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.1_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.1_3.zip": {
+    "md5": "cfa609a5e471dc9fe351564bf97d2bac",
+    "size": 494749805,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.1_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.1_4.zip": {
+    "md5": "424ebc17821349279588cb4e8ab5e7a4",
+    "size": 534033657,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.1_4.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.2_1.zip": {
+    "md5": "e7daea7bea1ddb259730280ffd0cdac3",
+    "size": 479109705,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.2_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.2_2.zip": {
+    "md5": "2b3e262b43de6a7b3af3a7b80ca06913",
+    "size": 507685610,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.2_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.2_3.zip": {
+    "md5": "ce775b2645613933a9d513e3e4a7c782",
+    "size": 487291394,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.2_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.2_4.zip": {
+    "md5": "143ce1d0ac539bd61649a63cf35373f5",
+    "size": 484699442,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.2_4.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.3_1.zip": {
+    "md5": "e5d67b0287bf37f98926c8e228c02c17",
+    "size": 525978000,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.3_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.3_2.zip": {
+    "md5": "dbbc775c659bcb102cc9c61dbc92f59c",
+    "size": 497911902,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.3_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.3_3.zip": {
+    "md5": "f05222262758e6ebaf78fda9a25b4ea0",
+    "size": 514662360,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.3_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.3_4.zip": {
+    "md5": "3732d4d601c1ee699de41e4d2e0f3ac7",
+    "size": 533889940,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.3_4.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.4_1.zip": {
+    "md5": "9160a5c5eacfb75818b6ace3038106ac",
+    "size": 525687080,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.4_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_7.4_2.zip": {
+    "md5": "65411dc71f98d5d219540617b423b4aa",
+    "size": 535923505,
+    "url": "https://zenodo.org/api/records/7330951/files/row_7.4_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_8_1.zip": {
+    "md5": "10c38cfe3a4b91b940a31a543783835e",
+    "size": 475981642,
+    "url": "https://zenodo.org/api/records/7330951/files/row_8_1.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_8_2.zip": {
+    "md5": "70c922daff20f1c9429d2e3cd2182a98",
+    "size": 482955206,
+    "url": "https://zenodo.org/api/records/7330951/files/row_8_2.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_8_3.zip": {
+    "md5": "2b580a0d351c76d522a338235d317cf3",
+    "size": 511013957,
+    "url": "https://zenodo.org/api/records/7330951/files/row_8_3.zip/content",
+    "md5_verified_scan_and_build": true
+   },
+   "terras-gauda/row_8_4.zip": {
+    "md5": "9a368d26c8b83dd7a51c611411b51ca2",
+    "size": 535317413,
+    "url": "https://zenodo.org/api/records/7330951/files/row_8_4.zip/content",
+    "md5_verified_scan_and_build": true
+   }
+  },
+  "source_zips_not_used": []
+ },
+ "licences": {
+  "grapemots": "CC BY 4.0 (Zenodo 10625595)",
+  "terras-gauda": "CC BY 4.0 (Zenodo 7330951)",
+  "embrapa-wgisd": "CC BY-NC-SA 4.0 (Zenodo 3361736); evaluation only, non-commercial"
+ },
+ "image_policy": {
+  "long_side": 1280,
+  "jpeg_quality": 95,
+  "subsampling": "4:2:0",
+  "resample": "PIL reduce + LANCZOS",
+  "aspect": "kept (no padding; letterbox at train/eval time)",
+  "sizes": [
+   "1280x675",
+   "1280x720",
+   "1280x853",
+   "1280x960"
+  ]
+ },
+ "label_policy": "single class 0 = grape bunch. GrapeMOTS/BTG: uint16 CVAT MOTS masks read from the zip, value = 1000*class + id; class 1 ('Grape') kept, other classes (trunk=2, pole=3 in NoPathPlanning_2) dropped; one box per instance id, xyxy = mask extent (x1/y1 exclusive), normalised to the source frame, 6 decimals; no size filter; empty label file if no bunch. WGISD: the dataset's own normalised boxes, clipped to [0,1]; zero-area boxes dropped (1 box, listed in degenerate_source_boxes_dropped).",
+ "outputs": {
+  "dataset.yaml": "dd0d18129639d5e4308470d3adaf5a319ff2cca52d6c813e5a28cb87f8e01151",
+  "dataset-btg.yaml": "c59f063a50f80487213f574858cfad2f8e5bf572cd8986893d92232a520ea42f",
+  "dataset-wgisd.yaml": "a280c504572aac2a155a3cde832e34dfa0b4606172b9cba7a1033a73c42ddad3",
+  "build-index.json": "757b4a60435b10513d62bdb159819824530b9a33e159b1c2ddfd204fe01be072"
+ },
+ "degenerate_source_boxes_dropped": {
+  "wgisd__SVB_20180427_151848752": 1
+ },
+ "overlaps": {
+  "btg&test": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "btg&train": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "btg&val": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "btg&wgisd": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "test&train": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "test&val": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "test&wgisd": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "train&val": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "train&wgisd": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  },
+  "val&wgisd": {
+   "videos": 0,
+   "image_sha256": 0,
+   "source_crc": 0
+  }
+ },
+ "problems": [],
+ "status": "passed"
+}

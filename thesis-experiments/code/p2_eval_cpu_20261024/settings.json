@@ -1,0 +1,20 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/p2-eval-cpu-20261024",
+  "source_roots": {
+    "p2a": "/home2/faculty/hjaczynski/p2-training-20261023",
+    "p2b": "/home2/faculty/hjaczynski/p2b-pruning-20261024",
+    "sd": "/home2/faculty/hjaczynski/small-detectors-20261018"
+  },
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "environment_lock": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/uv.lock",
+  "openvino_freeze": "/home2/faculty/hjaczynski/thesis-openvino-20261021/overlay-freeze.txt",
+  "python": "/home2/faculty/hjaczynski/thesis-openvino-20261021/.venv/bin/python",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "node": "stud-3",
+  "expected_packages": {"torch": "2.13.0+cu130", "ultralytics": "8.4.152", "onnxruntime": "1.23.2", "onnx": "1.22.0", "numpy": "2.5.3", "openvino": "2026.4.1"},
+  "note": "One study root per evaluation batch (E1, E2, ...): resolve writes <study_root>/cases.json once (frozen) from cases-spec.json and the source receipts; controls are re-measured in every batch (design 5.6). For a later batch copy this file with a new study_root (e.g. .../p2-eval-cpu-20261024-e2). CPU only on stud-3 (CUDA hidden); OpenVINO overlay venv as in cpu-runtimes-20261021."
+}

@@ -1,0 +1,11 @@
+{
+ "README.md": "6cb49c7d44df821b1ce7d4bec4a148d8bac3ec9a8c3754b4aef142d4e78f695f",
+ "adapter.py": "87f8154c8c02a777f982376be1b0ce0cd6bfc0543f44742debf44ef6bab14df1",
+ "common.py": "30a5dc64ef88d879ccee5022fb6e4a2e9dfaa7d4339d742950bc45416a9c0c40",
+ "config.json": "674f3a65e5d76ccf3552d7c24385d99d09c05db66df7d975c5b8e55c39f5e3dd",
+ "fastap.py": "3b77c78674e94d1ea559ca0aeec3f984145ce604ddd6f4395455041cb0901bc6",
+ "job-test.sh": "7a3c1a96cc513a92ffa74be877669551c72e7029ba6c1876c04ea564fcea365f",
+ "metrics.py": "afff301dba4142d9fac7db0a7be9c156748d539163503fbbf7b0dbd768001ba1",
+ "test_contracts.py": "869295b2e2fb1889122f5cf105a79df34322856a6f576b73f0243ae3ba9e6970",
+ "test_read.py": "dd87bccb6fcd678fa991a11fa753e6be77614c9418479f6fc1b48238aec41058"
+}

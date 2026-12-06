@@ -1,0 +1,180 @@
+{
+ "study": "grape-data-20261102",
+ "split": "train_all",
+ "builder": "/home2/faculty/hjaczynski/grape-data-20261102/runtime/build.py",
+ "builder_sha256": "8fe99d13830d8b5384a2cf16777ec65b5c2d565a88e7fac3c140221c2daf3d49",
+ "scripts_sha256": {
+  "analyze.py": "d802d47299dc5eeb87c065a5d0d606c7986a9963e2255f75aaa2a4583ae9c09b",
+  "build.py": "8fe99d13830d8b5384a2cf16777ec65b5c2d565a88e7fac3c140221c2daf3d49",
+  "build_job.sh": "6d67c6a4d78047578279c3363d5247fb33f1e40e1f9d834b6b1740d6c213429f",
+  "build_train_all.sh": "e88915776bf983dc7416c379a4c6babf3f06b0352ddbff2bc7dfb0c3c9c045f2",
+  "cleanup_approved.sh": "f50cac947712a3649e66b6ff0f0e0ded810a20c0099ed18c533be4bea8e671f7",
+  "frozen_hash.sh": "183c7a42f9ee6fcbf123717eae50691ec37c5942f56f3835fa3ceb3e0e75c0c0",
+  "holder.sh": "b46412693e539f52dae45070f83cff1b51d098846e9a1baba4b460ace2e569eb",
+  "list_zip.py": "8dbde69eb8403aefa6459792941435d977720420c3e5e083b80fe587aa24f410",
+  "make_splits.py": "09c5a9657fb2174679dfb7e61f7f76d28f68778b0ee1de25d2742bb1de524e96",
+  "make_train_all.py": "556c1d2253a5cf9a1c2a3e02bf14b846ac0fe4e2a971bda5c6029cce9637b822",
+  "receipt.py": "5de0880bba34b7f1f47f56105815c96c5c01ecd9492b066ca042820645a62490",
+  "receipt_train_all.py": "468a7b325c62407e2960b7912e2c22456be07672b4b9f3038905b92c938c5dd2",
+  "scan.py": "d018c9ae0972744bc130678fc4767772f328a62dff72112d29fd7cc776358575",
+  "scan_driver.sh": "26c358a74b91d05348da8dec0927bcc9285446af83e1e609d465615afd1ea43c",
+  "scan_wgisd.py": "dda5a7cea8a92ebbcbf1dca4793340eecaeb57cf9c02e062ced5a1d6ae88038b",
+  "space_audit.sh": "bac1bc616905a6654441179b05a5c1413fb502fdbabe863ed79a675aac296f30",
+  "space_audit_detail.sh": "5e4ff0a37511c2e1f8a6429202fbb3816e57c6c53c66e2bb3981138e6d8969fc",
+  "splits_job.sh": "9e235be73cc9d9dd0eaf6dac240313956cee269ced9b2d739f03bd0603d07aed",
+  "venv_audit.sh": "66428ec05ccb2ccec530c9fe5e7d5b3b35a8ec76a09a6e8f2aed709f230bff88",
+  "venv_refs.sh": "b3de4344ce7b880c62e8aac99ea7d2208f0bdc8c91f266dddaab26ed8f7a757a",
+  "worker.sh": "abb39417c9af0ccc0a0c10fe4dc6cd6c79318ebc4945c116432aef786a88f514"
+ },
+ "rule": "stride 1: every paired (image+mask) annotated frame of the 7 GrapeMOTS train videos of the frozen video split (splits.json); images without a mask excluded as in the frozen build",
+ "approved": "user ask_user answer 'All train frames' (2026-11-04)",
+ "counts": {
+  "images": 2829,
+  "boxes": 76368,
+  "empty_images": 0,
+  "videos": 7,
+  "jpeg_bytes": 1930165418
+ },
+ "per_video": {
+  "NoPathPlanning_3": {
+   "frames": 900,
+   "boxes": 17390,
+   "jpeg_bytes": 691188524,
+   "tracks": 87
+  },
+  "PathPlanning_3": {
+   "frames": 400,
+   "boxes": 6445,
+   "jpeg_bytes": 249668376,
+   "tracks": 57
+  },
+  "PathPlanning_4": {
+   "frames": 374,
+   "boxes": 10946,
+   "jpeg_bytes": 255160962,
+   "tracks": 93
+  },
+  "PathPlanning_5": {
+   "frames": 270,
+   "boxes": 8521,
+   "jpeg_bytes": 177407713,
+   "tracks": 84
+  },
+  "PathPlanning_6": {
+   "frames": 285,
+   "boxes": 8857,
+   "jpeg_bytes": 188338217,
+   "tracks": 51
+  },
+  "PathPlanning_7": {
+   "frames": 225,
+   "boxes": 9014,
+   "jpeg_bytes": 131141912,
+   "tracks": 65
+  },
+  "PathPlanning_8": {
+   "frames": 375,
+   "boxes": 15195,
+   "jpeg_bytes": 237259714,
+   "tracks": 77
+  }
+ },
+ "inputs": {
+  "manifest": {
+   "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/manifest-train_all.json",
+   "sha256": "520447fd55c5ea25d9d9551decece6d0ff67e57642969518e2a60aa2a5d4af83"
+  },
+  "splits_train_all_json": {
+   "path": "/home2/faculty/hjaczynski/grape-data-20261102/manifests/splits-train_all.json",
+   "sha256": "da455f28efb9e19e7e2403806328a621ae2077cf0ea7f7bab7fbf6d81105ade1"
+  },
+  "frozen_splits_json_sha256": "8de4d5be7829df908c62b6c72f6e9d57849a018fb0aa270741ffcfc5f8a91a5a",
+  "source_zips": {
+   "grapemots/NoPathPlanning_3.zip": {
+    "md5": "12d731f808a489c235a55c5e10c15964",
+    "size": 16700635542,
+    "md5_verified_build": true
+   },
+   "grapemots/PathPlanning_3.zip": {
+    "md5": "05db1591e916cb2d68ddd1ec77796846",
+    "size": 1860617298,
+    "md5_verified_build": true
+   },
+   "grapemots/PathPlanning_4.zip": {
+    "md5": "de1151e4b38d4aec1cb8d947705e1feb",
+    "size": 6620858783,
+    "md5_verified_build": true
+   },
+   "grapemots/PathPlanning_5.zip": {
+    "md5": "3914960fc85446c1ba99d5a12289d9b3",
+    "size": 4598378566,
+    "md5_verified_build": true
+   },
+   "grapemots/PathPlanning_6.zip": {
+    "md5": "2666d9b8f0bdeb4ea9b532391184d0d4",
+    "size": 4886383291,
+    "md5_verified_build": true
+   },
+   "grapemots/PathPlanning_7.zip": {
+    "md5": "00b84f36665b22f2504e21f9a3cb7710",
+    "size": 3423821006,
+    "md5_verified_build": true
+   },
+   "grapemots/PathPlanning_8.zip": {
+    "md5": "5e8c5f65c70761b444de21b2dd7c54ea",
+    "size": 6146992554,
+    "md5_verified_build": true
+   }
+  }
+ },
+ "image_policy": {
+  "long_side": 1280,
+  "jpeg_quality": 95,
+  "subsampling": "4:2:0",
+  "resample": "PIL reduce + LANCZOS",
+  "sizes": [
+   "1280x720"
+  ]
+ },
+ "label_policy": "identical to data-receipt.json (class 1 instance ids -> one xyxy box each, normalised, 6 decimals; class 0 = grape)",
+ "outputs": {
+  "dataset-train_all.yaml": "788da485d8ec779ec948ab6a527f3b76bfe1329ebffd5acae1edfb569b2b266c",
+  "build-index-train_all.json": "913367793bafbe0882d8f496e238e0bdd1437123e060ec388b05f3d6e4a1b620"
+ },
+ "overlaps": {
+  "videos_crc": {
+   "train_all&val": {
+    "videos": 0,
+    "source_crc": 0,
+    "image_sha256": 0
+   },
+   "train_all&test": {
+    "videos": 0,
+    "source_crc": 0,
+    "image_sha256": 0
+   },
+   "train_all&btg": {
+    "videos": 0,
+    "source_crc": 0,
+    "image_sha256": 0
+   },
+   "train_all&wgisd": {
+    "videos": 0,
+    "source_crc": 0,
+    "image_sha256": 0
+   }
+  },
+  "image_sha256": {
+   "train_all&val": 0,
+   "train_all&test": 0,
+   "train_all&btg": 0,
+   "train_all&wgisd": 0
+  }
+ },
+ "reproducibility": {
+  "stride7_train_frames": 408,
+  "byte_identical_image_and_label": 408
+ },
+ "problems": [],
+ "status": "passed"
+}

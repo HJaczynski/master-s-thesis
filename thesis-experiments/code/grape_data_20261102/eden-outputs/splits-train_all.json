@@ -1,0 +1,96 @@
+{
+ "split": "train_all",
+ "rule": "stride 1: every paired (image+mask) annotated frame of the 7 GrapeMOTS train videos of the frozen video split (splits.json); images without a mask excluded as in the frozen build",
+ "approved": "user ask_user answer 'All train frames' (2026-11-04)",
+ "videos": [
+  "NoPathPlanning_3",
+  "PathPlanning_3",
+  "PathPlanning_4",
+  "PathPlanning_5",
+  "PathPlanning_6",
+  "PathPlanning_7",
+  "PathPlanning_8"
+ ],
+ "per_video": {
+  "NoPathPlanning_3": {
+   "frames": 900,
+   "boxes": 17390,
+   "tracks": 87,
+   "empty_frames": 0
+  },
+  "PathPlanning_3": {
+   "frames": 400,
+   "boxes": 6445,
+   "tracks": 57,
+   "empty_frames": 0
+  },
+  "PathPlanning_4": {
+   "frames": 374,
+   "boxes": 10946,
+   "tracks": 93,
+   "empty_frames": 0
+  },
+  "PathPlanning_5": {
+   "frames": 270,
+   "boxes": 8521,
+   "tracks": 84,
+   "empty_frames": 0
+  },
+  "PathPlanning_6": {
+   "frames": 285,
+   "boxes": 8857,
+   "tracks": 51,
+   "empty_frames": 0
+  },
+  "PathPlanning_7": {
+   "frames": 225,
+   "boxes": 9014,
+   "tracks": 65,
+   "empty_frames": 0
+  },
+  "PathPlanning_8": {
+   "frames": 375,
+   "boxes": 15195,
+   "tracks": 77,
+   "empty_frames": 0
+  }
+ },
+ "counts": {
+  "frames": 2829,
+  "boxes": 76368,
+  "videos": 7
+ },
+ "superset_of": {
+  "manifest": "manifest-train.json",
+  "sha256": "88c6016bca7a7a75b431e4db90b03168d36b5f666554dc5d882e7873a42c9992",
+  "frames": 408,
+  "note": "all stride-7 train entries are contained unchanged (overlap with 'train' is by design)"
+ },
+ "frozen_splits_json_sha256": "8de4d5be7829df908c62b6c72f6e9d57849a018fb0aa270741ffcfc5f8a91a5a",
+ "manifest_sha256": {
+  "manifest-train_all.json": "520447fd55c5ea25d9d9551decece6d0ff67e57642969518e2a60aa2a5d4af83"
+ },
+ "overlaps": {
+  "train_all&val": {
+   "videos": 0,
+   "source_crc": 0,
+   "image_sha256": 0
+  },
+  "train_all&test": {
+   "videos": 0,
+   "source_crc": 0,
+   "image_sha256": 0
+  },
+  "train_all&btg": {
+   "videos": 0,
+   "source_crc": 0,
+   "image_sha256": 0
+  },
+  "train_all&wgisd": {
+   "videos": 0,
+   "source_crc": 0,
+   "image_sha256": 0
+  }
+ },
+ "image_sha256_overlap_checked": true
+}

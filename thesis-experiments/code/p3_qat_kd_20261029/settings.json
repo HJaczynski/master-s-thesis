@@ -1,0 +1,54 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/p3-qat-kd-20261029",
+  "p2a_study_root": "/home2/faculty/hjaczynski/p2-training-20261023",
+  "label_index_dir": "/home2/faculty/hjaczynski/p2-training-20261023/p2-data",
+  "p2c_study_root": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026",
+  "cpu_deploy_v2_root": "/home2/faculty/hjaczynski/cpu-deploy-v2-20261026",
+  "source_study_root": "/home2/faculty/hjaczynski/small-detectors-20261018",
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "python": "/home2/faculty/hjaczynski/thesis-qat-20261029/.venv/bin/python",
+  "nncf_python": "/home2/faculty/hjaczynski/thesis-nncf-20261021/.venv/bin/python",
+  "pruning_overlay": "/home2/faculty/hjaczynski/thesis-pruning-20261023",
+  "environment_files": [
+    "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/uv.lock",
+    "/home2/faculty/hjaczynski/thesis-openvino-20261021/overlay-freeze.txt",
+    "/home2/faculty/hjaczynski/thesis-nncf-20261021/freeze.txt",
+    "/home2/faculty/hjaczynski/thesis-qat-20261029/freeze.txt",
+    "/home2/faculty/hjaczynski/thesis-qat-20261029/overlay-requirements.txt",
+    "/home2/faculty/hjaczynski/thesis-qat-20261029/build-receipt.json"
+  ],
+  "weights": {
+    "yolo26n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo26n.pt",
+    "yolo11n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo11n.pt",
+    "yolo26s": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt"
+  },
+  "weight_receipts": {},
+  "device": "0",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "expected_packages": {
+    "torch": "2.13.0+cu130",
+    "torchvision": "0.28.0+cu130",
+    "ultralytics": "8.4.152",
+    "nncf": "3.4.0",
+    "numpy": "2.4.6",
+    "openvino": "2026.4.1",
+    "onnx": "1.22.0",
+    "onnxruntime": "1.23.2",
+    "onnxslim": "0.1.96",
+    "torch-pruning": "1.6.1",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "opencv-python": "5.0.0.93",
+    "pycocotools": "2.0.11"
+  },
+  "expected_nncf_packages": {
+    "openvino": "2026.4.1",
+    "nncf": "3.4.0"
+  },
+  "stop_after_failed_case": false,
+  "note": "Interpreter = thesis-qat-20261029 overlay venv (python3.12 -m venv --without-pip; site-packages holds nncf 3.4.0 + numpy 2.4.6 + the NNCF requirements absent from the locked env; zz_qat_base.pth appends the thesis-openvino-20261021 site-packages (OpenVINO 2026.4.1) and the locked thesis-int8 site-packages (torch 2.13.0+cu130, ultralytics 8.4.152), so torch/ultralytics are the bit-identical files used by P2a-P2c). Torch-Pruning 1.6.1 overlay on PYTHONPATH (pruned P2c checkpoints import p2b). OV PTQ for the pruned model runs in thesis-nncf-20261021 exactly as cpu-deploy-v2. Runtime = copy of the frozen p2c runtime tree + cpu_deploy_v2_20261026 + this package."
+}

@@ -1,0 +1,28 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/grape-train-20261104",
+  "grape_data": "/home2/faculty/hjaczynski/grape-data-20261102",
+  "weights": {
+    "yolo26n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo26n.pt",
+    "yolo11n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo11n.pt",
+    "yolo26s": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt",
+    "yolo11s": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s.pt"
+  },
+  "weights_note": "COCO checkpoints used by the frozen COCO studies (P2c settings.json); small-detectors-20261018/weights holds only the nano models. sha256: yolo26n 9b09cc8b..., yolo11n 0ebbc80d..., yolo26s 646f8bc3..., yolo11s 85a76fe8...",
+  "python": "/home2/faculty/hjaczynski/thesis-qat-20261029/.venv/bin/python",
+  "pythonpath": "/home2/faculty/hjaczynski/thesis-pruning-20261023/site",
+  "device": "0",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "train_split_override": null,
+  "expected_packages": {
+    "torch": "2.13.0+cu130",
+    "ultralytics": "8.4.152",
+    "onnx": "1.22.0",
+    "onnxruntime": "1.23.2",
+    "onnxslim": "0.1.96",
+    "pycocotools": "2.0.11",
+    "numpy": "2.4.6",
+    "opencv-python": "5.0.0.93"
+  },
+  "note": "Runtime = copy of the frozen p2c-pruning-small-20261026/runtime tree plus grape_train_20261104 at <study_root>/runtime. The frozen grape data is read only; derived label index / COCO GT live in <study_root>/p-data. train_split_override: null = protocol train_all; 'train' only as a declared deviation."
+}

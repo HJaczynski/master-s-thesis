@@ -1,0 +1,419 @@
+{
+  "study": "p2-training-20261023",
+  "purpose": "Phase P2a: matched fine-tuning control (C) versus dense head-aware response KD (KD-A) and Masked Generative Distillation (KD-B) for YOLO26n (teacher YOLO26s) and YOLO11n (teacher YOLO11s), seeds 42/43; design docs/p2-distillation-pruning-design-2026-10-22.md sections 2-3, 5 and 7a",
+  "data": {
+    "counts": {
+      "training": 12000,
+      "development": 1000,
+      "calibration": 500,
+      "final": 5000
+    },
+    "holdout": {
+      "name": "adaptation-holdout500",
+      "seed": 20261105,
+      "count": 500,
+      "use": "P2b pruning sensitivity and pre-recovery screening only (decision Q8); not used by any P2a stage"
+    },
+    "policy": "adaptation12000 trains (val=False); development1000 only through the frozen scorer on final-epoch EMA checkpoints; final/val2017 never read except IDs for the disjointness proof"
+  },
+  "students": {
+    "yolo26n": {
+      "family": "yolo26",
+      "teacher": "yolo26s",
+      "end2end": true,
+      "reg_max": 1,
+      "arms": [
+        "C",
+        "KD-A",
+        "KD-B"
+      ]
+    },
+    "yolo11n": {
+      "family": "yolo11",
+      "teacher": "yolo11s",
+      "end2end": false,
+      "reg_max": 16,
+      "arms": [
+        "C",
+        "KD-A",
+        "KD-B",
+        "KD-A-LD"
+      ]
+    }
+  },
+  "arms": {
+    "C": {
+      "kd": null,
+      "role": "matched fine-tuning control: same data, budget, augmentation, seed, BN policy and optimiser as the KD arms; detection loss only"
+    },
+    "KD-A": {
+      "kd": {
+        "method": "dhkd",
+        "beta": 1.0,
+        "tau": 1.0,
+        "ld_ratio": 0.0,
+        "batch_multiplier": true
+      },
+      "role": "dense head-aware response KD on the o2m branch: teacher-max-score-weighted per-class sigmoid BCE + decoded-box CIoU/L1 (design 3.3); beta and tau fixed, not tuned"
+    },
+    "KD-A-LD": {
+      "kd": {
+        "method": "dhkd",
+        "beta": 1.0,
+        "tau": 1.0,
+        "ld_ratio": 1.0,
+        "ld_tau": 10.0,
+        "batch_multiplier": true
+      },
+      "families": [
+        "yolo11"
+      ],
+      "optional": true,
+      "role": "KD-A plus bin-level localisation distillation (YOLO11 only, DFL teacher YOLO11s; decision Q3). LD term weight = hyp.dfl x ld_ratio; ld_ratio 1 and T=10 follow mmdetection configs/ld/ld_r18-gflv1-r101_fpn_1x_coco.py (loss_ld weight 0.25 = loss_dfl weight 0.25, T=10)"
+    },
+    "KD-B": {
+      "kd": {
+        "method": "mgd",
+        "alpha": 2e-05,
+        "lambda_mask": 0.65,
+        "taps": [
+          16,
+          19,
+          22
+        ],
+        "batch_multiplier": false
+      },
+      "role": "Masked Generative Distillation on the three neck outputs (head-agnostic)",
+      "verified": "alpha=2e-5, lambda=0.65 for one-stage detectors: Yang et al. ECCV 2022 (arXiv 2205.01529) section 4.2 Implementation Details; official yzd-v/MGD commit 2c9da0b, det/configs/distillers/mgd/retina_rx101_64x4d_distill_retina_r50_fpn_2x_coco.py and reppoints_* (alpha_mgd=0.00002, lambda_mgd=0.65); generator Conv3x3-ReLU-Conv3x3 and 1x1 align from det/mmdet/distillation/losses/mgd.py",
+      "scale_rule": "one-time alpha <- alpha/ratio if the median per-batch ||grad L_KD||/||grad L_det|| over 16 training batches (batch 64, frozen BN, LR-independent) lies outside [0.1, 10]; logged in preflight/completed/kd-gates.<student>.json (Q12)"
+    }
+  },
+  "recipe": {
+    "epochs": 30,
+    "train_threads": 4,
+    "mask_seed_offset": 1000,
+    "ultralytics": {
+      "imgsz": 640,
+      "batch": 64,
+      "nbs": 64,
+      "optimizer": "SGD",
+      "momentum": 0.9,
+      "weight_decay": 0.0005,
+      "lrf": 0.1,
+      "cos_lr": true,
+      "warmup_epochs": 0.0,
+      "warmup_bias_lr": 0.0,
+      "amp": false,
+      "deterministic": true,
+      "val": false,
+      "plots": false,
+      "save": false,
+      "save_period": -1,
+      "patience": 0,
+      "cache": false,
+      "rect": false,
+      "multi_scale": 0.0,
+      "close_mosaic": 10,
+      "mosaic": 1.0,
+      "mixup": 0.0,
+      "cutmix": 0.0,
+      "copy_paste": 0.0,
+      "degrees": 0.0,
+      "translate": 0.1,
+      "scale": 0.5,
+      "shear": 0.0,
+      "perspective": 0.0,
+      "flipud": 0.0,
+      "fliplr": 0.5,
+      "bgr": 0.0,
+      "hsv_h": 0.015,
+      "hsv_s": 0.7,
+      "hsv_v": 0.4,
+      "compile": false,
+      "channels_last": false,
+      "quantize": 32,
+      "max_det": 100,
+      "fraction": 1.0,
+      "single_cls": false,
+      "cls_pw": 0.0,
+      "box": 7.5,
+      "cls": 0.5,
+      "dfl": 1.5,
+      "pretrained": true,
+      "resume": false,
+      "workers": 12,
+      "task": "detect",
+      "verbose": true
+    },
+    "lr_and_bn": "chosen by qualify-yolo26n/decide and applied unchanged to every arm, student and seed",
+    "notes": [
+      "Ultralytics SGD is Nesterov SGD (trainer.py build_optimizer); weight decay 5e-4 is unscaled because batch == nbs",
+      "teacher frozen in eval mode on the same augmented batch; KD modules (MGD align/generator) are optimised by the same optimiser and LR as the student",
+      "E2E head: default E2ELoss o2m weight 0.8 -> 0.1 over the run, identical in all arms (logged per epoch)",
+      "Ultralytics validation is skipped; selection uses the final-epoch EMA checkpoint only (no best.pt, no early stopping)"
+    ]
+  },
+  "qualification": {
+    "case": "qualify-yolo26n",
+    "student": "yolo26n",
+    "arm": "C",
+    "seed": 42,
+    "epochs": 5,
+    "grid": [
+      {
+        "id": "lr1e-4-frozen",
+        "lr0": 0.0001,
+        "freeze_bn": true
+      },
+      {
+        "id": "lr1e-4-update",
+        "lr0": 0.0001,
+        "freeze_bn": false
+      },
+      {
+        "id": "lr1e-5-frozen",
+        "lr0": 1e-05,
+        "freeze_bn": true
+      },
+      {
+        "id": "lr1e-5-update",
+        "lr0": 1e-05,
+        "freeze_bn": false
+      }
+    ],
+    "metric": "native PyTorch AP on development1000, frozen scorer",
+    "tie_points": 0.1,
+    "rule": "highest control AP; candidates within 0.1 AP points of the best go to frozen BN, then to the lower LR; tunes the control only, never KD (design 3.4)"
+  },
+  "preflight": {
+    "seed": 42,
+    "lr0": 1e-05,
+    "freeze_bn": true,
+    "gate_students": [
+      "yolo26n",
+      "yolo11n"
+    ],
+    "profile_students": [
+      "yolo26n",
+      "yolo11n"
+    ],
+    "matched_arms": [
+      "C",
+      "KD-A",
+      "KD-B"
+    ],
+    "equivalence": {
+      "images": 64,
+      "batches": 10,
+      "batch": 8,
+      "seed": 20261023
+    },
+    "gate_batches": 4,
+    "scale_batches": 16,
+    "ratio_bounds": [
+      0.1,
+      10.0
+    ],
+    "ratio_statistic": "median of per-batch ratios",
+    "zero_weight_relative_tolerance": 1e-06,
+    "profile_steps": 200,
+    "profile_skip_steps": 20,
+    "time_safety_factor": 1.5,
+    "gates": [
+      "data-integrity: all 13,000 image sha256 values equal the image reports",
+      "data-equivalence: stock YOLODataset on node-local .txt files vs ManifestYOLODataset, identical label arrays and 10 augmented batch hashes",
+      "kd-gates 1: beta=0 / alpha=0 KD gives the control's loss and gradients within the measured repeat bound",
+      "kd-gates 2: KD-only gradient finite and non-zero on the student, KD-module gradient finite and non-zero, teacher receives no gradient and its state hash is unchanged",
+      "kd-gates 3: teacher and student o2m tensors have equal anchors (8,400 at 640) and strides",
+      "kd-gates scale: gradient ratio logged; MGD alpha rescaled once only if outside the bounds",
+      "matched-profile 4: C, KD-A and KD-B runs (200 steps, workers=12) see identical batch hash lists",
+      "matched-profile 5: student-only checkpoint reload exact; ONNX export through models.export_model; ORT output finite [1,N,6]",
+      "matched-profile 6: median s/step, loader wait, peak GPU memory, estimated 30-epoch hours, recommended --time"
+    ]
+  },
+  "evaluation": {
+    "size": 640,
+    "images": 1000,
+    "threads": 4,
+    "opset": 18,
+    "conf": 0.001,
+    "iou": 0.7,
+    "max_det": 100,
+    "export_max_ap_difference_points": 0.2,
+    "export_max_apsmall_difference_points": 0.5,
+    "routes": {
+      "accuracy-native-4": "Ultralytics native PyTorch, o2m + NMS (frozen models.Predictor)",
+      "accuracy-onnx-4": "ORT FP32 CPU 4 threads on the exported graph; parity gate vs native",
+      "accuracy-o2o-native-4": "YOLO26 only: NMS-free one-to-one head, accuracy only (Q5)"
+    },
+    "timing": "not measured here; cpu_runtimes_20261021 / small_detectors_20261018 harnesses consume results/<case>/completed/export.json and accuracy-onnx-4.json"
+  },
+  "selection": {
+    "kd_carried_forward": "AP(KD,s) > AP(C,s) for both seeds and AP-small(KD,s) >= AP-small(C,s) - 0.5, measured on OV BF16 4 threads in the evaluation study (design 5)",
+    "practical_target": "mean gain >= +0.5 AP over C and over U",
+    "seed42_early_stop": "an arm losing to C at seed 42 is not run at seed 43 unless time remains"
+  },
+  "pruning": {
+    "torch_pruning_version": "1.6.1",
+    "overlay": "pip --target overlay, --no-deps; see install_torch_pruning.sh",
+    "stages": "import smoke only (P2b not implemented here)"
+  },
+  "slurm": {
+    "account": "07-dyp-2526-l",
+    "partition": "student",
+    "gres": "gpu:1",
+    "cpus_per_task": 16,
+    "mem": "64G",
+    "min_cpus": 14,
+    "nodes": [
+      "stud-2",
+      "stud-3"
+    ],
+    "time": {
+      "preflight": "03:00:00",
+      "qualify": "05:00:00",
+      "train": "12:00:00"
+    }
+  },
+  "cases": [
+    {
+      "id": "preflight",
+      "kind": "preflight",
+      "job": "J04"
+    },
+    {
+      "id": "prune-smoke",
+      "kind": "prune-smoke",
+      "job": "J04 (pruning import smoke)"
+    },
+    {
+      "id": "qualify-yolo26n",
+      "kind": "qualify",
+      "job": "J05"
+    },
+    {
+      "id": "u-yolo26n",
+      "kind": "untouched",
+      "student": "yolo26n"
+    },
+    {
+      "id": "u-yolo11n",
+      "kind": "untouched",
+      "student": "yolo11n"
+    },
+    {
+      "id": "yolo26n-c-s42",
+      "kind": "train",
+      "student": "yolo26n",
+      "arm": "C",
+      "seed": 42,
+      "job": "J06-J08"
+    },
+    {
+      "id": "yolo26n-kda-s42",
+      "kind": "train",
+      "student": "yolo26n",
+      "arm": "KD-A",
+      "seed": 42,
+      "job": "J06-J08"
+    },
+    {
+      "id": "yolo26n-kdb-s42",
+      "kind": "train",
+      "student": "yolo26n",
+      "arm": "KD-B",
+      "seed": 42,
+      "job": "J06-J08"
+    },
+    {
+      "id": "yolo26n-c-s43",
+      "kind": "train",
+      "student": "yolo26n",
+      "arm": "C",
+      "seed": 43,
+      "job": "J10-J12"
+    },
+    {
+      "id": "yolo26n-kda-s43",
+      "kind": "train",
+      "student": "yolo26n",
+      "arm": "KD-A",
+      "seed": 43,
+      "job": "J10-J12"
+    },
+    {
+      "id": "yolo26n-kdb-s43",
+      "kind": "train",
+      "student": "yolo26n",
+      "arm": "KD-B",
+      "seed": 43,
+      "job": "J10-J12"
+    },
+    {
+      "id": "yolo11n-c-s42",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "C",
+      "seed": 42,
+      "job": "J14-J17"
+    },
+    {
+      "id": "yolo11n-kda-s42",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "KD-A",
+      "seed": 42,
+      "job": "J14-J17"
+    },
+    {
+      "id": "yolo11n-kdb-s42",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "KD-B",
+      "seed": 42,
+      "job": "J14-J17"
+    },
+    {
+      "id": "yolo11n-kdald-s42",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "KD-A-LD",
+      "seed": 42,
+      "job": "J14-J17",
+      "optional": true
+    },
+    {
+      "id": "yolo11n-c-s43",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "C",
+      "seed": 43,
+      "job": "J14-J17"
+    },
+    {
+      "id": "yolo11n-kda-s43",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "KD-A",
+      "seed": 43,
+      "job": "J14-J17"
+    },
+    {
+      "id": "yolo11n-kdb-s43",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "KD-B",
+      "seed": 43,
+      "job": "J14-J17"
+    },
+    {
+      "id": "yolo11n-kdald-s43",
+      "kind": "train",
+      "student": "yolo11n",
+      "arm": "KD-A-LD",
+      "seed": 43,
+      "job": "J14-J17",
+      "optional": true
+    }
+  ]
+}

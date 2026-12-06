@@ -1,0 +1,492 @@
+{
+ "policy": "Fix splits and frame sampling (step 3) and freeze the manifests.\n\nStride rule (per source family): S = max over its videos of s_v, where s_v is the smallest lag\n(in annotated-frame steps) at which the median IoU of the same bunch (same instance id) between\nframes r and r+lag is below IOU_MAX, i.e. a typical bunch box has moved by about its own size.\nSampled frames: ranks 0, S, 2S, ... of the paired (image+mask) frames of each video.\n\nGrapeMOTS video split: exhaustive search over all assignments of the videos to train/val/test\n(3^n). Constraints: every split non-empty; if feasible val and test each contain at least one\nPathPlanning and one NoPathPlanning video. Objective: squared deviation of each split's share\nof sampled bunch boxes from the target (0.70/0.15/0.15); ties broken by the share of sampled\nframes, then lexicographically. Bodegas Terras Gauda -> split 'btg' (cross-campaign test),\nEmbrapa WGISD -> split 'wgisd' (evaluation only, CC BY-NC-SA 4.0), all images.\n\nOutputs (in --out): manifest-<split>.json per split, splits.json (assignment, policy, sha256 of\nevery manifest), and the stride table.",
+ "iou_max": 0.05,
+ "target": [
+  0.7,
+  0.15,
+  0.15
+ ],
+ "family_strides": {
+  "grapemots": 7,
+  "terras-gauda": 1
+ },
+ "stride_table": [
+  {
+   "source": "grapemots",
+   "video": "NoPathPlanning_1",
+   "s_v": 5,
+   "overlap_median_at_s": 0.9719135802469137,
+   "track_jaccard_median_at_s": 0.9545454545454546,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "NoPathPlanning_2",
+   "s_v": 5,
+   "overlap_median_at_s": 0.9791666666666666,
+   "track_jaccard_median_at_s": 0.9655172413793104,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "NoPathPlanning_3",
+   "s_v": 5,
+   "overlap_median_at_s": 0.9895833333333334,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_1",
+   "s_v": 3,
+   "overlap_median_at_s": 0.9854166666666668,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_2",
+   "s_v": 3,
+   "overlap_median_at_s": 0.9807175925925926,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_3",
+   "s_v": 5,
+   "overlap_median_at_s": 0.98125,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_4",
+   "s_v": 7,
+   "overlap_median_at_s": 0.9791666666666666,
+   "track_jaccard_median_at_s": 0.95,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_5",
+   "s_v": 6,
+   "overlap_median_at_s": 0.9791666666666666,
+   "track_jaccard_median_at_s": 0.9487179487179488,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_6",
+   "s_v": 7,
+   "overlap_median_at_s": 0.9731905864197532,
+   "track_jaccard_median_at_s": 0.9718253968253968,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_7",
+   "s_v": 5,
+   "overlap_median_at_s": 0.9791666666666666,
+   "track_jaccard_median_at_s": 0.9722222222222222,
+   "criterion_met": true
+  },
+  {
+   "source": "grapemots",
+   "video": "PathPlanning_8",
+   "s_v": 6,
+   "overlap_median_at_s": 0.9770833333333332,
+   "track_jaccard_median_at_s": 0.9761904761904762,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_4.2_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9402488425925926,
+   "track_jaccard_median_at_s": 0.9023809523809524,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_4.3_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9671079282407408,
+   "track_jaccard_median_at_s": 0.880701754385965,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_4.4_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8986979166666667,
+   "track_jaccard_median_at_s": 0.8333333333333334,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_4.4_4",
+   "s_v": 1,
+   "overlap_median_at_s": 0.849609375,
+   "track_jaccard_median_at_s": 0.7,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.1_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9048394097222224,
+   "track_jaccard_median_at_s": 0.8333333333333334,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.1_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9787832754629632,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.1_3",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9554325810185186,
+   "track_jaccard_median_at_s": 0.9372549019607844,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.1_4",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9768373842592591,
+   "track_jaccard_median_at_s": 0.9545454545454546,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.2_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9579861111111112,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.2_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.951511863425926,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_6.3",
+   "s_v": 1,
+   "overlap_median_at_s": 0.7894531250000001,
+   "track_jaccard_median_at_s": 0.6666666666666666,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.1_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9138599537037038,
+   "track_jaccard_median_at_s": 0.9166666666666669,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.1_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8725694444444445,
+   "track_jaccard_median_at_s": 0.788888888888889,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.1_3",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8448350694444444,
+   "track_jaccard_median_at_s": 0.8333333333333334,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.1_4",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8730034722222223,
+   "track_jaccard_median_at_s": 0.75,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.2_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.936740451388889,
+   "track_jaccard_median_at_s": 0.9,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.2_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8840277777777777,
+   "track_jaccard_median_at_s": 0.8,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.2_3",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8599030671296295,
+   "track_jaccard_median_at_s": 0.7416666666666667,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.2_4",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8421875,
+   "track_jaccard_median_at_s": 0.6363636363636364,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.3_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9623951099537036,
+   "track_jaccard_median_at_s": 1.0,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.3_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8932291666666666,
+   "track_jaccard_median_at_s": 0.875,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.3_3",
+   "s_v": 1,
+   "overlap_median_at_s": 0.816623263888889,
+   "track_jaccard_median_at_s": 0.6666666666666666,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.3_4",
+   "s_v": 1,
+   "overlap_median_at_s": 0.7753761574074074,
+   "track_jaccard_median_at_s": 0.7272727272727273,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.4_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9021846064814816,
+   "track_jaccard_median_at_s": 0.8452380952380952,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_7.4_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8170572916666666,
+   "track_jaccard_median_at_s": 0.4166666666666667,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_8_1",
+   "s_v": 1,
+   "overlap_median_at_s": 0.8664641203703703,
+   "track_jaccard_median_at_s": 0.7272727272727273,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_8_2",
+   "s_v": 1,
+   "overlap_median_at_s": 0.902445023148148,
+   "track_jaccard_median_at_s": 0.75,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_8_3",
+   "s_v": 1,
+   "overlap_median_at_s": 0.9305555555555556,
+   "track_jaccard_median_at_s": 0.8571428571428571,
+   "criterion_met": true
+  },
+  {
+   "source": "terras-gauda",
+   "video": "row_8_4",
+   "s_v": 1,
+   "overlap_median_at_s": 0.7993706597222222,
+   "track_jaccard_median_at_s": 0.6,
+   "criterion_met": true
+  }
+ ],
+ "grapemots_assignment": {
+  "NoPathPlanning_1": "val",
+  "NoPathPlanning_2": "test",
+  "NoPathPlanning_3": "train",
+  "PathPlanning_1": "test",
+  "PathPlanning_2": "val",
+  "PathPlanning_3": "train",
+  "PathPlanning_4": "train",
+  "PathPlanning_5": "train",
+  "PathPlanning_6": "train",
+  "PathPlanning_7": "train",
+  "PathPlanning_8": "train"
+ },
+ "mode_constraint_satisfied": true,
+ "box_share": {
+  "train": 0.6678,
+  "val": 0.1501,
+  "test": 0.1821
+ },
+ "frame_share": {
+  "train": 0.4928,
+  "val": 0.1908,
+  "test": 0.3164
+ },
+ "per_video_sampled": {
+  "NoPathPlanning_1": {
+   "frames": 128,
+   "boxes": 1786,
+   "mode": "NoPathPlanning"
+  },
+  "NoPathPlanning_2": {
+   "frames": 129,
+   "boxes": 2326,
+   "mode": "NoPathPlanning"
+  },
+  "NoPathPlanning_3": {
+   "frames": 129,
+   "boxes": 2499,
+   "mode": "NoPathPlanning"
+  },
+  "PathPlanning_1": {
+   "frames": 133,
+   "boxes": 682,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_2": {
+   "frames": 30,
+   "boxes": 693,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_3": {
+   "frames": 58,
+   "boxes": 933,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_4": {
+   "frames": 54,
+   "boxes": 1582,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_5": {
+   "frames": 39,
+   "boxes": 1240,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_6": {
+   "frames": 41,
+   "boxes": 1276,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_7": {
+   "frames": 33,
+   "boxes": 1313,
+   "mode": "PathPlanning"
+  },
+  "PathPlanning_8": {
+   "frames": 54,
+   "boxes": 2185,
+   "mode": "PathPlanning"
+  }
+ },
+ "counts": {
+  "train": {
+   "frames": 408,
+   "boxes": 11028,
+   "videos": 7
+  },
+  "val": {
+   "frames": 158,
+   "boxes": 2479,
+   "videos": 2
+  },
+  "test": {
+   "frames": 262,
+   "boxes": 3008,
+   "videos": 2
+  },
+  "btg": {
+   "frames": 664,
+   "boxes": 4889,
+   "videos": 29
+  },
+  "wgisd": {
+   "frames": 300,
+   "boxes": 4432,
+   "videos": 1
+  }
+ },
+ "overlaps": {
+  "train&val": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "train&test": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "train&btg": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "train&wgisd": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "val&test": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "val&btg": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "val&wgisd": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "test&btg": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "test&wgisd": {
+   "videos": 0,
+   "image_crcs": 0
+  },
+  "btg&wgisd": {
+   "videos": 0,
+   "image_crcs": 0
+  }
+ },
+ "manifest_sha256": {
+  "manifest-train.json": "88c6016bca7a7a75b431e4db90b03168d36b5f666554dc5d882e7873a42c9992",
+  "manifest-val.json": "ad5ace6c50cd5b55266d0a9ff319469cac65e0e9ca15cb67d5ce45e5e5784e23",
+  "manifest-test.json": "d6538a3f054ef82abeb3d240e80bffb7f812fca07ae25cb887aca359a2645ed3",
+  "manifest-btg.json": "b57f1e6bc7852af43040812c7df6fc56458e77bd11d21dc2a8376ed528908e8f",
+  "manifest-wgisd.json": "b6712c4bcef39647a22488d94ab2c85dc21e13d7f69e2fd6d547ae31ecf145c6"
+ }
+}

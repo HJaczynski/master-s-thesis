@@ -1,0 +1,14 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/small-detectors-20261018",
+  "environment": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz",
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "reference_checkpoint": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "node": "stud-2",
+  "expected_packages": {"torch": "2.13.0+cu130", "ultralytics": "8.4.152", "onnxruntime": "1.23.2"},
+  "note": "Paths and account inherited from the 16 October receipt; check-inputs and Slurm access must be refreshed on Eden. CPU jobs request no GPU. No new environment installation."
+}

@@ -1,0 +1,41 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026",
+  "p2a_study_root": "/home2/faculty/hjaczynski/p2-training-20261023",
+  "label_index_dir": "/home2/faculty/hjaczynski/p2-training-20261023/p2-data",
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "environment_lock": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz/uv.lock",
+  "openvino_freeze": "/home2/faculty/hjaczynski/thesis-openvino-20261021/overlay-freeze.txt",
+  "python": "/home2/faculty/hjaczynski/thesis-openvino-20261021/.venv/bin/python",
+  "pruning_overlay": "/home2/faculty/hjaczynski/thesis-pruning-20261023",
+  "weights": {
+    "yolo26s": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt",
+    "yolo11s": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s.pt",
+    "yolo26n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo26n.pt",
+    "yolo11n": "/home2/faculty/hjaczynski/small-detectors-20261018/weights/yolo11n.pt",
+    "yolo26m": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026/weights/yolo26m.pt",
+    "yolo11m": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026/weights/yolo11m.pt"
+  },
+  "weight_receipts": {
+    "yolo11s": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s-source.json",
+    "yolo26m": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026/weights/yolo26m-source.json",
+    "yolo11m": "/home2/faculty/hjaczynski/p2c-pruning-small-20261026/weights/yolo11m-source.json"
+  },
+  "device": "0",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "expected_packages": {
+    "torch": "2.13.0+cu130",
+    "ultralytics": "8.4.152",
+    "onnxruntime": "1.23.2",
+    "onnx": "1.22.0",
+    "onnxslim": "0.1.96",
+    "numpy": "2.5.3",
+    "openvino": "2026.4.1",
+    "torch-pruning": "1.6.1"
+  },
+  "stop_after_failed_case": false,
+  "note": "Interpreter = thesis-openvino-20261021 overlay venv (locked thesis-int8 venv through a .pth, plus OpenVINO 2026.4.1); Torch-Pruning 1.6.1 from the existing --target overlay on PYTHONPATH for every stage. P2a label index, holdout500 receipt and P2a protocol are read from the frozen P2a study root / runtime copy (never written). yolo26m/yolo11m are fetched once by fetch_teachers.sh (login node) and only needed by the optional larger-teacher cases. Runtime = copy of the frozen p2b-pruning-20261024/runtime tree plus this package at <study_root>/runtime. stop_after_failed_case=false: cases listed in one job are independent; a dependent case fails closed at its identity check."
+}

@@ -1,0 +1,535 @@
+{
+ "study": "p3-pipeline-cpu-20261029",
+ "purpose": "Pruning -> distillation -> quantisation pipeline evaluated on the CPU (stud-3 Xeon 6520P, CUDA hidden): the KD-A-recovered pruned YOLO26s/YOLO11s graphs of p2c-pruning-small-20261026 and their dense references (dense-v2 s, dense nano), all re-measured in one study under OpenVINO FP32 / BF16 / NNCF INT8 MIXED and three ISA-capped edge modes. No training, no export, no val2017.",
+ "question": "Per ISA mode and thread count: does a pruned + KD (+ INT8) s model lie above the straight line between the dense nano and the dense s model of the same family at its latency (i.e. beat simply choosing a dense model), on edge-like CPUs where compute dominates?",
+ "models": [
+  {
+   "id": "yolo26n",
+   "family": "yolo26",
+   "role": "dense-nano",
+   "model": "yolo26n",
+   "p2c_case": "dense-yolo26n",
+   "level": null,
+   "optional": false,
+   "estimate_base": "yolo26n",
+   "estimate_factor": 1.0
+  },
+  {
+   "id": "yolo26s-v2",
+   "family": "yolo26",
+   "role": "dense-s",
+   "model": "yolo26s",
+   "p2c_case": "dense-v2-yolo26s",
+   "level": null,
+   "optional": false,
+   "estimate_base": "yolo26s",
+   "estimate_factor": 1.0
+  },
+  {
+   "id": "yolo26s-p10-kd",
+   "family": "yolo26",
+   "role": "pruned-kd",
+   "model": "yolo26s",
+   "p2c_case": "reckd-yolo26s-p10-yolo26s-s42",
+   "level": "P10",
+   "optional": false,
+   "estimate_base": "yolo26s",
+   "estimate_factor": 1.0
+  },
+  {
+   "id": "yolo26s-p20-kd",
+   "family": "yolo26",
+   "role": "pruned-kd",
+   "model": "yolo26s",
+   "p2c_case": "reckd-yolo26s-p20-yolo26s-s42",
+   "level": "P20",
+   "optional": false,
+   "estimate_base": "yolo26s",
+   "estimate_factor": 0.95
+  },
+  {
+   "id": "yolo26s-p30-kd",
+   "family": "yolo26",
+   "role": "pruned-kd",
+   "model": "yolo26s",
+   "p2c_case": "reckd-yolo26s-p30-yolo26s-s42",
+   "level": "P30",
+   "optional": false,
+   "estimate_base": "yolo26s",
+   "estimate_factor": 0.9
+  },
+  {
+   "id": "yolo11n",
+   "family": "yolo11",
+   "role": "dense-nano",
+   "model": "yolo11n",
+   "p2c_case": "dense-yolo11n",
+   "level": null,
+   "optional": false,
+   "estimate_base": "yolo11n",
+   "estimate_factor": 1.0
+  },
+  {
+   "id": "yolo11s-v2",
+   "family": "yolo11",
+   "role": "dense-s",
+   "model": "yolo11s",
+   "p2c_case": "dense-v2-yolo11s",
+   "level": null,
+   "optional": false,
+   "estimate_base": "yolo11s",
+   "estimate_factor": 1.0
+  },
+  {
+   "id": "yolo11s-p10-kd",
+   "family": "yolo11",
+   "role": "pruned-kd",
+   "model": "yolo11s",
+   "p2c_case": "reckd-yolo11s-p10-yolo11s-s42",
+   "level": "P10",
+   "optional": true,
+   "estimate_base": "yolo11s",
+   "estimate_factor": 1.0
+  },
+  {
+   "id": "yolo11s-p20-kd",
+   "family": "yolo11",
+   "role": "pruned-kd",
+   "model": "yolo11s",
+   "p2c_case": "reckd-yolo11s-p20-yolo11s-s42",
+   "level": "P20",
+   "optional": false,
+   "estimate_base": "yolo11s",
+   "estimate_factor": 0.95
+  },
+  {
+   "id": "yolo11s-p30-kd",
+   "family": "yolo11",
+   "role": "pruned-kd",
+   "model": "yolo11s",
+   "p2c_case": "reckd-yolo11s-p30-yolo11s-s42",
+   "level": "P30",
+   "optional": false,
+   "estimate_base": "yolo11s",
+   "estimate_factor": 0.9
+  }
+ ],
+ "families": {
+  "yolo26": {
+   "nano": "yolo26n",
+   "dense_s": "yolo26s-v2"
+  },
+  "yolo11": {
+   "nano": "yolo11n",
+   "dense_s": "yolo11s-v2"
+  }
+ },
+ "model_policy": "Every graph is the frozen p2c export (p2_training_20261023/p2_eval.export = small_detectors models.export_model: opset 18, embedded NMS conf .001 / iou .7 / max_det 100, one OnnxSlim pass, [1,3,640,640]) resolved at run time from results/<p2c_case>/completed/export.json, sha-checked against the receipt, and frozen into results/models.json at the first start. The ORT FP32 accuracy-onnx-4 receipt of the same graph is the runtime-parity reference. Pruned cases additionally need train.json (checkpoint = the exported checkpoint) and collapse.json (passed, not collapsed). An optional model whose receipts are absent at the first start is recorded as absent and all its stages are omitted; adding it later needs a new study root.",
+ "modes": [
+  "none",
+  "vnni",
+  "avx2vnni",
+  "avx2"
+ ],
+ "mode_variants": {
+  "none": [
+   "fp32",
+   "bf16",
+   "int8"
+  ],
+  "vnni": [
+   "fp32",
+   "int8"
+  ],
+  "avx2vnni": [
+   "fp32",
+   "int8"
+  ],
+  "avx2": [
+   "fp32",
+   "int8"
+  ]
+ },
+ "variants": {
+  "fp32": {
+   "graph": "fp32-ir",
+   "hint": "f32"
+  },
+  "bf16": {
+   "graph": "fp32-ir",
+   "hint": "bf16"
+  },
+  "int8": {
+   "graph": "int8-ir",
+   "hint": "f32",
+   "preset": "MIXED"
+  }
+ },
+ "isa_cap_env_vars": [
+  "ONEDNN_MAX_CPU_ISA",
+  "OV_CPU_MAX_ISA",
+  "DNNL_MAX_CPU_ISA"
+ ],
+ "edge_modes": {
+  "vnni": {
+   "env": {
+    "ONEDNN_MAX_CPU_ISA": "AVX512_CORE_VNNI",
+    "OV_CPU_MAX_ISA": "AVX512_CORE_VNNI"
+   },
+   "forbidden_primitive_tokens": [
+    "amx",
+    "bf16",
+    "fp16",
+    "avx10"
+   ],
+   "required_compute_token": "avx512",
+   "required_fraction": 0.5,
+   "require_effective_cap": true,
+   "description": "AVX-512 with VNNI but without AVX512_BF16, AMX or FP16 (Cascade-Lake-class server CPU). Eden prereq probe (2026-10-27, YOLO26n, 4 threads, network-only): FP32 brgconv_avx512_f32 16.0 ms, INT8 brgconv_avx512_I8 10.76 ms; BF16 only emulated (jit_avx512_bf16, 48.4 ms), so no BF16 arm."
+  },
+  "avx2vnni": {
+   "env": {
+    "ONEDNN_MAX_CPU_ISA": "AVX2_VNNI",
+    "OV_CPU_MAX_ISA": "AVX2_VNNI"
+   },
+   "forbidden_primitive_tokens": [
+    "amx",
+    "avx512",
+    "avx10",
+    "bf16",
+    "fp16"
+   ],
+   "required_compute_token": "avx2",
+   "required_fraction": 0.5,
+   "require_effective_cap": true,
+   "description": "AVX2 + AVX-VNNI without AVX-512/AMX/BF16 (recent client/edge x86, e.g. Alder Lake and later). Eden probe: FP32 brgconv_avx2_f32 23.3 ms, INT8 brgconv_avx2_I8 13.45 ms; BF16 compile fails (no BF16 arm)."
+  },
+  "avx2": {
+   "env": {
+    "ONEDNN_MAX_CPU_ISA": "AVX2",
+    "OV_CPU_MAX_ISA": "AVX2"
+   },
+   "forbidden_primitive_tokens": [
+    "amx",
+    "avx512",
+    "avx10",
+    "vnni",
+    "bf16",
+    "fp16"
+   ],
+   "required_compute_token": "avx2",
+   "required_fraction": 0.5,
+   "require_effective_cap": true,
+   "description": "AVX2 without AVX-VNNI, AVX-512, AMX or BF16 (older non-VNNI laptop/edge x86). Eden probe: FP32 23.2 ms, INT8 jit_avx2_I8 16.0 ms; BF16 compile fails (no BF16 arm)."
+  }
+ },
+ "forbidden_runtime_precisions": [
+  "bf16",
+  "f16"
+ ],
+ "edge_note": "Same three edge modes, environment pairs and execution-graph gate as cpu_deploy_v2_20261026 (deploy_ov.isa_gate, reused by import). No BF16 arm and no NNCF PERFORMANCE arm in capped modes (BF16: compile fails on AVX2, emulated on VNNI; PERFORMANCE: -4.7 AP on AVX2 in cpu-deploy-v2 run 1933776).",
+ "nncf": {
+  "preset": "MIXED",
+  "target_device": "CPU",
+  "fast_bias_correction": true,
+  "ignored_scope": null,
+  "calibration_images": 500,
+  "note": "cpu_deploy_v2_20261026/quantize_v2.py (reused unchanged) with indices 0..499 of the calibration500 uint8 tensors = the P1a quantize-all / cpu_deploy_v2 ov-int8-mixed@500 call"
+ },
+ "calibration": {
+  "images": 500,
+  "preprocess_model": "yolo26n",
+  "size": 640,
+  "policy": "calibration500 in manifest order through cpu_runtimes_20261021/cpu_study.stage_calibration (P1a code, unchanged). The letterbox preprocessing is model-independent for all YOLO models at 640, so one tensor file serves all models.",
+  "reproduction_gate": {
+   "p1a_case": "cpu-yolo26n-640",
+   "rule": "tensors_sha256 and calibration_ids equal the P1a calibration receipt (cpu_deploy_v2 run 1933776 recorded the same match)"
+  }
+ },
+ "accuracy": {
+  "images": 1000,
+  "threads": 4,
+  "note": "development1000 through the frozen loader / preprocess / prediction_rows and paper_diagnostics.coco_accuracy, 4 threads only (cpu-deploy-v2 run 1933776 gave identical AP at 1 and 4 threads for every arm)"
+ },
+ "gates": {
+  "runtime_parity": {
+   "max_ap": 0.2,
+   "max_apsmall": 0.5,
+   "rule": "none-fp32 (OV FP32) vs the p2c ORT FP32 accuracy-onnx-4 receipt of the same graph sha, same image order"
+  },
+  "edge_parity": {
+   "fp32": {
+    "max_ap": 0.2,
+    "max_apsmall": 0.5
+   },
+   "int8": {
+    "max_ap": 1.0,
+    "max_apsmall": 1.5
+   },
+   "rule": "capped arm vs the unrestricted arm of the same IR (none-fp32 / none-int8)"
+  },
+  "timing_max_ap_loss_points": 5.0,
+  "timing_rule": "a variant is timed only if its accuracy receipt passed, its AP loss vs none-fp32 of the same model is <= 5 points, its IR digests equal the accuracy receipt, and (capped) its isa-probe passed and the compiled model passes the ISA gate again inside the timing process",
+  "perf_count": {
+   "images": 16,
+   "warmup": 4,
+   "rule": "PERF_COUNT exec types of EXECUTED nodes under the cap: no forbidden token in any executed node; >= required_fraction of executed compute nodes name the required ISA family"
+  }
+ },
+ "timing": {
+  "images": 128,
+  "rounds": 5,
+  "passes": 3,
+  "warmup": 20,
+  "slot_warmup": 3,
+  "threads": [
+   4,
+   1
+  ],
+  "seed": 20261029,
+  "order": "one fresh process per (mode, threads), pinned to the first <threads> allocated CPUs; all variants of the mode (every model x precision) compiled at once, warmed up (20 images each), then 5 rounds; in each round the variants run in a seeded shuffled order (Random(seed + 1000*threads + 100*mode_index + round)), each slot = 3 unrecorded warm-up images then 3 passes x 128 images end to end",
+  "stage_order": [
+   "none.4",
+   "vnni.4",
+   "avx2vnni.4",
+   "avx2.4",
+   "none.1",
+   "vnni.1",
+   "avx2vnni.1",
+   "avx2.1"
+  ]
+ },
+ "timing_scope": "end to end = decoded RGB PIL image -> letterbox tensor -> OpenVINO infer (+ output copy) -> COCO rows (frozen preprocess / prediction_rows); network = the infer call stamp inside the same loop (graph includes the embedded NMS); excludes JPEG decode",
+ "dense_line": {
+  "margin_points": 0.5,
+  "metrics": [
+   "e2e",
+   "network"
+  ],
+  "rule": "For each pruned-KD variant: (a) same-precision line through dense nano and dense s of the family with the same variant in the same mode/threads; (b) best-dense frontier = upper Pareto envelope of every dense variant (nano and s, all precisions of the mode), linear between adjacent Pareto points. Gap = AP - line(latency). Inside the bracket: linear interpolation; outside: the nearer endpoint AP (dominance reading) with the position flagged; the linear extrapolation of (a) is reported separately. Verdict: above if gap > +0.5, below if < -0.5, else on the line. gap_lo/gap_hi use the min/max round median latency of the candidate."
+ },
+ "data_counts": {
+  "training": 12000,
+  "development": 1000,
+  "calibration": 500
+ },
+ "seed": 20261029,
+ "data_policy": "development1000 for accuracy, timing, PERF_COUNT; calibration500 for PTQ; no training; val2017 ('final') is never read",
+ "openvino_config": {
+  "PERFORMANCE_HINT": "LATENCY",
+  "NUM_STREAMS": "1",
+  "INFERENCE_NUM_THREADS": "<threads>",
+  "INFERENCE_PRECISION_HINT": "<arm hint>"
+ },
+ "estimate": {
+  "source": "cpu-deploy-v2-20261026 run 1933776 (stud-3, co-tenants present): measured per-stage durations (accuracy, 4 threads, incl. process start) and median end-to-end ms per arm; pruned models scaled by estimate_factor (assumption: P10 1.00, P20 0.95, P30 0.90 of the dense-v2 latency)",
+  "e2e_ms": {
+   "yolo26n": {
+    "none-fp32": {
+     "4": 22.35,
+     "1": 58.35
+    },
+    "none-bf16": {
+     "4": 14.09,
+     "1": 30.7
+    },
+    "none-int8": {
+     "4": 17.97,
+     "1": 36.62
+    },
+    "vnni-fp32": {
+     "4": 22.33,
+     "1": 58.21
+    },
+    "vnni-int8": {
+     "4": 15.52,
+     "1": 31.64
+    },
+    "avx2vnni-fp32": {
+     "4": 29.87,
+     "1": 87.95
+    },
+    "avx2vnni-int8": {
+     "4": 18.75,
+     "1": 43.78
+    },
+    "avx2-fp32": {
+     "4": 29.86,
+     "1": 87.84
+    },
+    "avx2-int8": {
+     "4": 21.69,
+     "1": 57.16
+    }
+   },
+   "yolo11n": {
+    "none-fp32": {
+     "4": 23.97,
+     "1": 65.3
+    },
+    "none-bf16": {
+     "4": 14.02,
+     "1": 31.77
+    },
+    "none-int8": {
+     "4": 17.7,
+     "1": 36.8
+    },
+    "vnni-fp32": {
+     "4": 23.95,
+     "1": 65.29
+    },
+    "vnni-int8": {
+     "4": 15.8,
+     "1": 34.22
+    },
+    "avx2vnni-fp32": {
+     "4": 32.73,
+     "1": 100.44
+    },
+    "avx2vnni-int8": {
+     "4": 19.28,
+     "1": 47.45
+    },
+    "avx2-fp32": {
+     "4": 32.8,
+     "1": 100.53
+    },
+    "avx2-int8": {
+     "4": 23.07,
+     "1": 63.63
+    }
+   },
+   "yolo26s": {
+    "none-fp32": {
+     "4": 51.92,
+     "1": 165.94
+    },
+    "none-bf16": {
+     "4": 21.1,
+     "1": 55.48
+    },
+    "none-int8": {
+     "4": 25.38,
+     "1": 61.1
+    },
+    "vnni-fp32": {
+     "4": 51.88,
+     "1": 165.77
+    },
+    "vnni-int8": {
+     "4": 25.24,
+     "1": 66.9
+    },
+    "avx2vnni-fp32": {
+     "4": 80.82,
+     "1": 274.8
+    },
+    "avx2vnni-int8": {
+     "4": 35.22,
+     "1": 104.08
+    },
+    "avx2-fp32": {
+     "4": 80.82,
+     "1": 274.93
+    },
+    "avx2-int8": {
+     "4": 47.6,
+     "1": 152.69
+    }
+   },
+   "yolo11s": {
+    "none-fp32": {
+     "4": 52.27,
+     "1": 168.67
+    },
+    "none-bf16": {
+     "4": 20.6,
+     "1": 55.08
+    },
+    "none-int8": {
+     "4": 23.94,
+     "1": 58.58
+    },
+    "vnni-fp32": {
+     "4": 52.18,
+     "1": 168.61
+    },
+    "vnni-int8": {
+     "4": 24.9,
+     "1": 67.03
+    },
+    "avx2vnni-fp32": {
+     "4": 82.39,
+     "1": 282.12
+    },
+    "avx2vnni-int8": {
+     "4": 35.04,
+     "1": 104.52
+    },
+    "avx2-fp32": {
+     "4": 82.43,
+     "1": 282.27
+    },
+    "avx2-int8": {
+     "4": 47.75,
+     "1": 154.73
+    }
+   }
+  },
+  "accuracy_stage_s": {
+   "yolo26n": {
+    "none-fp32": 34.0,
+    "none-bf16": 27.0,
+    "none-int8": 30.0,
+    "vnni-fp32": 33.0,
+    "vnni-int8": 29.0,
+    "avx2vnni-fp32": 42.0,
+    "avx2vnni-int8": 31.0,
+    "avx2-fp32": 41.0,
+    "avx2-int8": 35.0
+   },
+   "yolo11n": {
+    "none-fp32": 35.0,
+    "none-bf16": 27.0,
+    "none-int8": 30.0,
+    "vnni-fp32": 35.0,
+    "vnni-int8": 30.0,
+    "avx2vnni-fp32": 44.0,
+    "avx2vnni-int8": 32.0,
+    "avx2-fp32": 44.0,
+    "avx2-int8": 35.0
+   },
+   "yolo26s": {
+    "none-fp32": 69.0,
+    "none-bf16": 38.0,
+    "none-int8": 43.0,
+    "vnni-fp32": 68.0,
+    "vnni-int8": 42.0,
+    "avx2vnni-fp32": 97.0,
+    "avx2vnni-int8": 53.0,
+    "avx2-fp32": 96.0,
+    "avx2-int8": 65.0
+   },
+   "yolo11s": {
+    "none-fp32": 69.0,
+    "none-bf16": 37.0,
+    "none-int8": 41.0,
+    "vnni-fp32": 68.0,
+    "vnni-int8": 42.0,
+    "avx2vnni-fp32": 98.0,
+    "avx2vnni-int8": 52.0,
+    "avx2-fp32": 98.0,
+    "avx2-int8": 64.0
+   }
+  },
+  "fixed_s": {
+   "calibration": 180,
+   "convert": 15,
+   "quantize": 150,
+   "profile": 30,
+   "isa_probe": 30,
+   "process_overhead": 12
+  }
+ }
+}

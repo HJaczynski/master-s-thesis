@@ -1,0 +1,169 @@
+{
+  "status": "pre-registered",
+  "created_at": "2026-11-15T16:52:39.026235+00:00",
+  "study": "wgisd-study-20261110",
+  "root": "/home2/faculty/hjaczynski/wgisd-study-20261110/dfine",
+  "purpose": "Detector-family comparison on the WGISD 5-fold grouped CV: D-FINE (CNN backbone + DETR decoder) against the existing YOLO26 arms, accuracy and CPU latency. No official test image is used.",
+  "code": {
+    "repo": "https://github.com/Peterande/D-FINE",
+    "licence": "Apache-2.0",
+    "pin": "one commit, recorded with archive sha256 at staging"
+  },
+  "arms": {
+    "dfine-n-coco": {
+      "config": "configs/dfine/custom/dfine_hgnetv2_n_custom.yml",
+      "weights": "dfine_n_coco.pth",
+      "role": "go/no-go model; nano-class"
+    },
+    "dfine-s-coco": {
+      "config": "configs/dfine/custom/dfine_hgnetv2_s_custom.yml",
+      "weights": "dfine_s_coco.pth",
+      "role": "small-class, same pretraining data as YOLO26 (COCO)"
+    },
+    "dfine-s-obj2coco": {
+      "config": "configs/dfine/custom/dfine_hgnetv2_s_custom.yml",
+      "weights": "dfine_s_obj2coco.pth",
+      "role": "pretraining-lever arm; Objects365 contains a grape category, so this arm is NOT like-for-like with YOLO26"
+    }
+  },
+  "data": {
+    "folds": "wgisd-cv-folds.json sha256 be3b8fd2..., same 5 grouped folds as the YOLO26 CV study",
+    "images": "/home2/faculty/hjaczynski/grape-data-20261102/yolo/images/wgisd",
+    "annotation_files": {
+      "f0-train.json": {
+        "sha256": "f646e20c059068647298f0c49b2dace99bb0a6e0293bc017f2725236cd1b7e97",
+        "images": 195,
+        "boxes": 2861
+      },
+      "f0-val.json": {
+        "sha256": "9c87981d02abc588d1ee7736bebe6ac7e9c301e7aaa6579718c5458d6898df70",
+        "images": 47,
+        "boxes": 720
+      },
+      "f1-train.json": {
+        "sha256": "08719532eeb1960c85b7c504d7ab414d8aac49ec446da841838647e185a1d0ff",
+        "images": 193,
+        "boxes": 2869
+      },
+      "f1-val.json": {
+        "sha256": "5ff4bdbe31e4ad5d7b350fa6c077544eb98c364a54eafabbbd3c99d76381040b",
+        "images": 49,
+        "boxes": 712
+      },
+      "f2-train.json": {
+        "sha256": "e4ccf8838025add4119c84dcba8ad1b38bf893d1f577ec847a7d37d23b96e886",
+        "images": 195,
+        "boxes": 2867
+      },
+      "f2-val.json": {
+        "sha256": "de0ee646fed1d77862546b87f0ae8eb5202bd10637eb901c1df4a6a842bb63dc",
+        "images": 47,
+        "boxes": 714
+      },
+      "f3-train.json": {
+        "sha256": "7235ac3e91c397cba9798fe0087362f0f00d768180a9d5021230bfc5de207241",
+        "images": 189,
+        "boxes": 2868
+      },
+      "f3-val.json": {
+        "sha256": "02f36e92a921e2e170f50b3e5200419a47cb64bc977830fa3e024154c75594c8",
+        "images": 53,
+        "boxes": 713
+      },
+      "f4-train.json": {
+        "sha256": "f9d1ecac6dd19de3b67b8479622965d068d9ad77f5ef49972ff3a8017e2aaf6c",
+        "images": 196,
+        "boxes": 2859
+      },
+      "f4-val.json": {
+        "sha256": "5375efd44a90f8334d64b16d4f669fb89ae8927da0a1475d813644bb25e51bdf",
+        "images": 46,
+        "boxes": 722
+      },
+      "inner-train.json": {
+        "sha256": "4cfc5505f9cbbe96a35a8cb60fcf58bcc30d669ef7385803bb27d0cb93a12daf",
+        "images": 146,
+        "boxes": 2149
+      },
+      "inner-val.json": {
+        "sha256": "5ff4bdbe31e4ad5d7b350fa6c077544eb98c364a54eafabbbd3c99d76381040b",
+        "images": 49,
+        "boxes": 712
+      },
+      "smoke-train.json": {
+        "sha256": "2ab1e11e21046f5c3bebfedb9ffed1b7fc9f3b9b3af1f0bfdcd34f7f1ee9c43c",
+        "images": 10,
+        "boxes": 145
+      },
+      "smoke-val.json": {
+        "sha256": "674a2488a7357ba3026e0c89d9058621a08f4b972f389ff09435baa38de8c0a0",
+        "images": 4,
+        "boxes": 55
+      }
+    },
+    "seed": 42,
+    "runs_per_fold": 1
+  },
+  "recipe": {
+    "batch": 16,
+    "optimizer": "AdamW, weight decay 1e-4 (stock)",
+    "lr": 0.0001,
+    "backbone_lr": 5e-05,
+    "lr_rule": "stock custom-config learning rates scaled linearly to batch 16 (N: 8e-4 at 128; S: 4e-4 at 64)",
+    "warmup_iterations": 60,
+    "amp": true,
+    "ema": "decay 0.9999, warmups 1000 (stock)",
+    "clip_max_norm": 0.1,
+    "input": "640x640, direct resize without letterbox (stock)",
+    "augmentation": "stock: photometric distort, zoom-out, IoU crop, horizontal flip; multi-scale for S only; all strong augmentation stops at 0.9 x budget (stock ratio 200/220)"
+  },
+  "selection": {
+    "rule": "fixed epoch budget, final-epoch EMA weights; the held-out fold is logged only",
+    "deviation_from_stock": "The stock D-FINE loop reloads the best-on-validation stage-1 checkpoint when augmentation stops and searches the EMA decay on validation. Both are disabled, because the held-out fold must not select anything.",
+    "budget_candidates_epochs": [
+      60,
+      120,
+      180
+    ],
+    "budget_split": "train on folds 2, 3, 4; validate on fold 1; fold 0 untouched",
+    "budget_rule": "highest inner-validation mAP50-95 of the final EMA; a smaller budget wins if it is within 0.3 points",
+    "budget_scope": "chosen once per architecture (dfine-s-obj2coco uses the dfine-s-coco budget) and used for all folds",
+    "known_limit": "folds 1-4 were seen when choosing one of three budgets; fold 0 is fully clean. The YOLO26 arms used an untuned 100-epoch budget."
+  },
+  "evaluation": {
+    "predictions": "final EMA, score >= 0.001, at most 300 per image, stock preprocessing",
+    "metrics": "pycocotools mAP50-95 and mAP50 on pooled out-of-fold predictions (242 images); P/R/F1 at IoU 0.5 with the confidence chosen on the other four folds",
+    "bootstrap": {
+      "B": 1000,
+      "seed": 20261114,
+      "unit": "image",
+      "paired": true
+    },
+    "contrasts_against": [
+      "yolo26n-i640-s42",
+      "yolo26s-i640-s42",
+      "yolo26s-kds-i640-s42",
+      "yolo26s-p20-kd-i640-s42",
+      "yolo26m-i640-s42"
+    ],
+    "primary_shape": "sq640 (640x640)",
+    "exploratory_shape": "rect640 (480x640) at inference only"
+  },
+  "go_no_go": {
+    "model": "dfine-n-coco, fold 0",
+    "stop_if": [
+      "ONNX or OpenVINO export fails",
+      "OpenVINO FP32 held-out AP differs from the native PyTorch AP by more than 1.0 point",
+      "no BF16 execution",
+      "BF16 uncapped end-to-end latency at 640x640 exceeds that of the fold-0 YOLO26s graph timed in the same job"
+    ],
+    "reported_not_gating": [
+      "INT8 accuracy and latency (NNCF default; ModelType.TRANSFORMER as fallback)",
+      "AVX2-VNNI-capped FP32 and INT8 latency",
+      "480x640 latency",
+      "position relative to the YOLO26n-YOLO26s line on fold 0"
+    ]
+  },
+  "timing": "stud-1, 4 pinned threads, 20 warm-ups, 3 passes over the 47 fold-0 held-out images, 3 rounds, memory gate; YOLO26n and YOLO26s fold-0 graphs re-timed in the same job; deployed preprocessing uses OpenCV bilinear resize",
+  "hard_stop": "2026-11-24"
+}

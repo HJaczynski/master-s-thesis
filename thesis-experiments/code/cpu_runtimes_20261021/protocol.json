@@ -1,0 +1,44 @@
+{
+  "study": "cpu-runtimes-20261021",
+  "purpose": "CPU runtime and low-precision comparison for small detectors: ONNX Runtime FP32 control versus OpenVINO FP32, BF16 (AMX) and NNCF static INT8 on one CPU allocation",
+  "cases": [
+    {"id": "cpu-yolo26n-640", "model": "yolo26n", "target": "cpu", "size": 640, "family": "yolo", "source_case": "cpu-yolo26n-640", "source_accuracy": "accuracy-fp32-4"},
+    {"id": "cpu-yolo11n-640", "model": "yolo11n", "target": "cpu", "size": 640, "family": "yolo", "source_case": "cpu-yolo11n-640", "source_accuracy": "accuracy-fp32-4"},
+    {"id": "cpu-ssdlite320", "model": "ssdlite320", "target": "cpu", "size": 320, "family": "ssd", "source_case": "cpu-ssdlite320", "source_accuracy": "accuracy-fp32-4"},
+    {"id": "cpu-yolo26s-640", "model": "yolo26s", "target": "cpu", "size": 640, "family": "yolo", "source_case": "gpu-yolo26s-640", "source_accuracy": "accuracy-onnx-4"}
+  ],
+  "arms": {
+    "ort-fp32":         {"runtime": "onnxruntime", "graph": "source",       "precision_hint": null,   "role": "matched control; same graph and runtime as small-detectors-20261018"},
+    "ov-fp32":          {"runtime": "openvino",    "graph": "fp32-ir",      "precision_hint": "f32",  "role": "runtime change only"},
+    "ov-bf16":          {"runtime": "openvino",    "graph": "fp32-ir",      "precision_hint": "bf16", "role": "BF16 inference precision on the FP32 IR (AMX-BF16 where available)"},
+    "ov-int8":          {"runtime": "openvino",    "graph": "int8-head-ir", "precision_hint": "f32",  "role": "NNCF INT8, YOLO head elementwise/DFL/Sigmoid ops excluded (Ultralytics-style scope), FP32 fallback"},
+    "ov-int8-bf16":     {"runtime": "openvino",    "graph": "int8-head-ir", "precision_hint": "bf16", "role": "same INT8 IR, BF16 fallback for non-quantized ops"},
+    "ov-int8-all":      {"runtime": "openvino",    "graph": "int8-all-ir",  "precision_hint": "f32",  "role": "NNCF INT8 without an ignored scope, FP32 fallback"},
+    "ov-int8-all-bf16": {"runtime": "openvino",    "graph": "int8-all-ir",  "precision_hint": "bf16", "role": "same INT8 IR, BF16 fallback"}
+  },
+  "case_arms": {
+    "yolo": ["ort-fp32", "ov-fp32", "ov-bf16", "ov-int8", "ov-int8-bf16", "ov-int8-all"],
+    "ssd":  ["ort-fp32", "ov-fp32", "ov-bf16", "ov-int8-all", "ov-int8-all-bf16"]
+  },
+  "nncf": {"preset": "MIXED", "target_device": "CPU", "subset_size": 500, "fast_bias_correction": true,
+           "head_scope": "patterns .*/model.<head>/.*(Add|Sub|Mul|Div).* and .*/model.<head>/dfl/.*, types Sigmoid; <head> is the largest /model.<k>/ index in the ONNX graph"},
+  "accuracy_images": 1000,
+  "calibration_images": 500,
+  "timing_images": 128,
+  "timing_rounds": 5,
+  "timing_passes": 3,
+  "warmup": 20,
+  "cpu_threads": [1, 4],
+  "seed": 20261021,
+  "reproduction_max_ap_difference_points": 0.2,
+  "reproduction_max_apsmall_difference_points": 0.5,
+  "runtime_max_ap_difference_points": 0.2,
+  "runtime_max_apsmall_difference_points": 0.5,
+  "timing_max_ap_loss_points": 5.0,
+  "selection_target": ">=10% lower median end-to-end latency with <=0.5 AP and <=0.5 AP-small loss versus the matched ort-fp32 control at the same thread count; planning thresholds, not significance tests",
+  "data_policy": "train2017 development1000 (accuracy, timing) and calibration500 (INT8 only); no training, no val2017",
+  "timing_scope": "decoded RGB/PIL to COCO-format detections on CPU; includes preprocessing, network and output conversion with per-stage stamps; excludes disk/JPEG decode",
+  "direct_timing_scope": "runtime call with prepared input including output copy (ORT run / OpenVINO infer + output .copy())",
+  "openvino_config": {"PERFORMANCE_HINT": "LATENCY", "NUM_STREAMS": "1", "INFERENCE_NUM_THREADS": "<threads>", "INFERENCE_PRECISION_HINT": "<arm hint>"},
+  "note": "OpenVINO defaults to BF16 inference precision on AMX CPUs, so every arm sets INFERENCE_PRECISION_HINT explicitly and the compiled value is read back and checked."
+}

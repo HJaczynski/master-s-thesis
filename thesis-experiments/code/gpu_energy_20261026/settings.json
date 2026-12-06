@@ -1,0 +1,26 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/gpu-energy-20261026",
+  "source_study_root": "/home2/faculty/hjaczynski/small-detectors-20261018",
+  "reproduction_study_root": "/home2/faculty/hjaczynski/gpu-pipeline-20261022",
+  "environment": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz",
+  "python": "/home2/faculty/hjaczynski/thesis-openvino-20261021/.venv/bin/python",
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "reference_checkpoint": "/mnt/evafs/faculty/home/hjaczynski/thesis-blackwell.viPqCw/results/calibration-sweep-1809353/source/inputs/yolo26s.pt",
+  "new_weights": {
+    "yolo11s": {
+      "source": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s.pt",
+      "receipt": "/home2/faculty/hjaczynski/p2-training-20261023/weights/yolo11s-source.json"
+    }
+  },
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "node": "stud-3",
+  "expected_packages": {"torch": "2.13.0+cu130", "ultralytics": "8.4.152", "onnxruntime": "1.23.2", "onnx": "1.22.0", "onnxslim": "0.1.96", "numpy": "2.5.3", "openvino": "2026.4.1"},
+  "expected_tensorrt_prefix": "10.14.1",
+  "nvml_backend": "pynvml",
+  "nvml_preflight": "Parent-verified on stud-3 (2026-10-27): pynvml importable in thesis-openvino-20261021 (via the locked venv); nvmlDeviceGetTotalEnergyConsumption works (61,835 mJ over 2 s idle, ~31.5 W); driver 615.71.09; 'NVIDIA RTX PRO 6000 Blackwell Server Edition'; 1 device in the allocation. Backend pinned so a missing pynvml fails closed instead of falling back to ctypes.",
+  "note": "Interpreter = thesis-openvino-20261021 venv (locked thesis-int8 venv read through a .pth + OpenVINO); `environment` names the locked venv whose uv.lock is hashed. All engines are built in this study on the measurement node with the frozen build functions; frozen ONNX/QDQ graphs come from small-detectors-20261018 (read only), yolo11s graphs from the in-study source chain. yolo11s weights are the P2 copy (official release, sha256 frozen in the P2 fetch receipt); no download in this study."
+}

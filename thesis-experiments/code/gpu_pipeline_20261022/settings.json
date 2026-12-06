@@ -1,0 +1,14 @@
+{
+  "study_root": "/home2/faculty/hjaczynski/gpu-pipeline-20261022",
+  "source_study_root": "/home2/faculty/hjaczynski/small-detectors-20261018",
+  "environment": "/home2/faculty/hjaczynski/thesis-int8.XvHDaz",
+  "data": "/mnt/evafs/faculty/home/hjaczynski/coco-sustained-20261002",
+  "calibration_manifest": "/home2/faculty/hjaczynski/coco-manifests/train2017-reproduced/calibration-500.json",
+  "calibration_images": "/home2/faculty/hjaczynski/coco-selected/train2017",
+  "image_report": "/home2/faculty/hjaczynski/coco-selected/preparation-20260916T133611Z/image-report.json",
+  "account": "07-dyp-2526-l",
+  "partition": "student",
+  "node": "stud-2",
+  "expected_packages": {"torch": "2.13.0+cu130", "ultralytics": "8.4.152", "onnxruntime": "1.23.2"},
+  "note": "Locked thesis-int8 venv only (TensorRT inside); frozen engines copied from small-detectors-20261018 with hash checks; stud-2 is the node that built and measured them."
+}

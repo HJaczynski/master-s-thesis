@@ -1,0 +1,241 @@
+{
+  "status": "pre-registered",
+  "created_at": "2026-11-13T23:29:37.088025+00:00",
+  "purpose": "Secondary, non-confirmatory literature-alignment read against GrapeUL-YOLO (Front. Plant Sci. 2026, doi 10.3389/fpls.2025.1701817). The confirmatory test read of 13 Nov 2026 (freeze sha256 86c03fcc9f06b503e7810931a2fffd99b3c2ea6490013e5d0705ebf255e10167) is unchanged and remains the primary result.",
+  "data": {
+    "train": "all 242 official training images (study train 193 + study val 49)",
+    "logged_only": "the 49 former study-val images (contained in train; never used for selection)",
+    "test": "58 official test images, 850 boxes; read once under a new lock full/test-read/READ.lock"
+  },
+  "recipe": {
+    "changed": {
+      "epochs": [
+        100,
+        300
+      ],
+      "training_images": [
+        193,
+        242
+      ],
+      "selection": [
+        "best validation epoch (49 images)",
+        "final-epoch EMA"
+      ]
+    },
+    "unchanged": "all other keys of the study recipe (640 px, batch 16, SGD lr0 0.01, cosine, mosaic, hsv, fliplr 0.5, close_mosaic 10, no rotation/contrast augmentation)",
+    "kd": {
+      "method": "dhkd",
+      "beta": 1.0,
+      "tau": 1.0,
+      "ld_ratio": 0.0,
+      "batch_multiplier": true,
+      "mask_seed_offset": 1000,
+      "teacher": "yolo26s-i640-s42 of this run"
+    },
+    "pruning": {
+      "level": "P20",
+      "caps_override": {
+        "model.1": 0.25,
+        "model.16": 0.25,
+        "model.19": 0.25
+      },
+      "default_cap": 0.5,
+      "start": "yolo26s-i640-s42 of this run",
+      "mac_reduction_gate": [
+        0.199,
+        0.219
+      ],
+      "gradual": "4 steps, 10 ft epochs each (unchanged)"
+    }
+  },
+  "arms": [
+    {
+      "tag": "yolo26s-i640-s42",
+      "arch": "yolo26s",
+      "model": "yolo26s",
+      "seed": 42,
+      "old_tag": "yolo26s-i640-s42"
+    },
+    {
+      "tag": "yolo26s-i640-s43",
+      "arch": "yolo26s",
+      "model": "yolo26s",
+      "seed": 43,
+      "old_tag": "yolo26s-i640-s43"
+    },
+    {
+      "tag": "yolo26s-i640-s44",
+      "arch": "yolo26s",
+      "model": "yolo26s",
+      "seed": 44,
+      "old_tag": "yolo26s-i640-s44"
+    },
+    {
+      "tag": "yolo11n-i640-s42",
+      "arch": "yolo11n",
+      "model": "yolo11n",
+      "seed": 42,
+      "old_tag": "yolo11n-i640-s42"
+    },
+    {
+      "tag": "yolo11n-i640-s43",
+      "arch": "yolo11n",
+      "model": "yolo11n",
+      "seed": 43,
+      "old_tag": "yolo11n-i640-s43"
+    },
+    {
+      "tag": "yolo11n-i640-s44",
+      "arch": "yolo11n",
+      "model": "yolo11n",
+      "seed": 44,
+      "old_tag": "yolo11n-i640-s44"
+    },
+    {
+      "tag": "yolo26s-kds-i640-s42",
+      "arch": "yolo26s-kds",
+      "model": "yolo26s",
+      "seed": 42,
+      "old_tag": "yolo26s-p0-kd-i640-s42"
+    },
+    {
+      "tag": "yolo26s-kds-i640-s43",
+      "arch": "yolo26s-kds",
+      "model": "yolo26s",
+      "seed": 43,
+      "old_tag": "yolo26s-p0-kd-i640-s43"
+    },
+    {
+      "tag": "yolo26s-kds-i640-s44",
+      "arch": "yolo26s-kds",
+      "model": "yolo26s",
+      "seed": 44,
+      "old_tag": "yolo26s-p0-kd-i640-s44"
+    },
+    {
+      "tag": "yolo26s-p20-kd-i640-s42",
+      "arch": "yolo26s-p20-kd",
+      "model": "yolo26s",
+      "seed": 42,
+      "old_tag": "yolo26s-p20-kd-i640-s42"
+    },
+    {
+      "tag": "yolo26s-p20-kd-i640-s43",
+      "arch": "yolo26s-p20-kd",
+      "model": "yolo26s",
+      "seed": 43,
+      "old_tag": "yolo26s-p20-kd-i640-s43"
+    },
+    {
+      "tag": "yolo26s-p20-kd-i640-s44",
+      "arch": "yolo26s-p20-kd",
+      "model": "yolo26s",
+      "seed": 44,
+      "old_tag": "yolo26s-p20-kd-i640-s44"
+    }
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "shapes": {
+    "sq640": [
+      640,
+      640
+    ],
+    "rect960": [
+      736,
+      960
+    ]
+  },
+  "precisions": {
+    "all_seeds": [
+      "fp32"
+    ],
+    "seed42_only": [
+      "bf16",
+      "int8"
+    ]
+  },
+  "confidence": {
+    "rule": "median of the three validation-chosen thresholds (13 Nov freeze, 640 px) of the matching architecture and precision; same value for both shapes",
+    "values": {
+      "yolo26s": {
+        "fp32": 0.4,
+        "bf16": 0.4,
+        "int8": 0.45
+      },
+      "yolo11n": {
+        "fp32": 0.5,
+        "bf16": 0.5,
+        "int8": 0.55
+      },
+      "yolo26s-kds": {
+        "fp32": 0.5,
+        "bf16": 0.5,
+        "int8": 0.55
+      },
+      "yolo26s-p20-kd": {
+        "fp32": 0.55,
+        "bf16": 0.55,
+        "int8": 0.55
+      }
+    },
+    "old_arm_map": {
+      "yolo26s": "yolo26s-i640-s<seed>",
+      "yolo11n": "yolo11n-i640-s<seed>",
+      "yolo26s-kds": "yolo26s-p0-kd-i640-s<seed>",
+      "yolo26s-p20-kd": "yolo26s-p20-kd-i640-s<seed>"
+    }
+  },
+  "metrics": {
+    "primary": [
+      "mAP50",
+      "mAP50-95 (COCO 101-point, pycocotools-checked)"
+    ],
+    "secondary": [
+      "P, R, F1 at IoU 0.5 at the frozen confidence"
+    ]
+  },
+  "statistics": {
+    "bootstrap": {
+      "B": 1000,
+      "seed": 20261112,
+      "unit": "image",
+      "paired": true,
+      "note": "same seed and image order as the 13 Nov read, so resamples are identical and new-minus-old contrasts are paired"
+    },
+    "arm_estimate": "3-seed mean; CI = 2.5/97.5 percentiles of the per-resample 3-seed mean"
+  },
+  "decision_rule": {
+    "primary_arm": "yolo26s-p20-kd (compressed model), shapes sq640 (published setting) and rect960 (our deployment setting) reported separately; other arms descriptive",
+    "reference": {
+      "GrapeUL-YOLO": {
+        "mAP50": 91.2,
+        "mAP50-95": 57.6,
+        "P": 89.1,
+        "R": 84.7,
+        "F1": 86.8,
+        "params_M": 5.11,
+        "latency": "16.9 ms, RTX 3090 GPU"
+      },
+      "YOLOv11 (their Table 3)": {
+        "mAP50": 86.4,
+        "mAP50-95": 52.3
+      }
+    },
+    "per_metric": "beats if CI lower bound > published value; behind if CI upper bound < published value; otherwise not distinguishable",
+    "overall_beat": "beats on both mAP50 and mAP50-95",
+    "caveats": "published values are single numbers without uncertainty and were likely selected on the test set; no multiplicity correction across 4 arms x 2 shapes"
+  },
+  "contrasts": [
+    "protocol effect per architecture: new (242 img / 300 ep / final epoch) minus 13 Nov arm (193 img / 100 ep / best val), paired bootstrap",
+    "yolo26s-p20-kd minus yolo26s-kds; yolo26s-kds minus yolo26s; rect960 minus sq640 per arm"
+  ],
+  "timing": "stud-1 exclusive, 4 pinned cores; graphs yolo11n, yolo26s (= yolo26s-kds graph) and yolo26s-p20-kd, seed 42, at sq640 and rect960; FP32/BF16/INT8 uncapped and FP32/INT8 under AVX2-VNNI cap; median of round medians",
+  "not_done_by_design": [
+    "no GrapeUL-YOLO reproduction",
+    "their extra augmentation (rotation 30 deg, contrast 15 %) not added, so the effect is attributable to data and epochs"
+  ]
+}
