@@ -13,8 +13,13 @@ __pycache__/
 *.engine
 *.cache
 
+unused/
+.DS_Store
+.claude/
+!thesis-experiments/code/p3_qat_kd_20261029/env/
+
 # Local experiment data and generated artifacts
-data/
+/data/
 checkpoints/
 artifacts/
 exports/
