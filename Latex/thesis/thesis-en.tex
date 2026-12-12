@@ -694,6 +694,8 @@ All COCO experiments start from the official COCO-pretrained checkpoints. The WG
 \section{Data}
 \label{sec:m_data}
 
+The thesis uses three datasets: COCO 2017 as generic data with 80 classes, and two vineyard datasets for the case study, GrapeMOTS for the long-range search stage and WGISD for the close-range approach stage. Each dataset is divided into subsets with fixed roles, for training, for selecting models and settings, and for the final evaluation, and the final evaluation data are kept separate from the data used for training and selection. This section describes these subsets, why the two vineyard datasets were chosen and how they were split.
+
 \subsection{COCO subsets}
 \label{sec:m_coco}
 
@@ -851,6 +853,8 @@ on dev1000, for AP or for AP on small objects. The ratio becomes unstable when t
 
 \section{Deployment pipeline and hardware}
 \label{sec:m_deployment}
+
+Accuracy and latency are measured on the deployed model rather than on the PyTorch checkpoint used in training, because export, the number format and the processor can all change both. Every model therefore passes through the same pipeline: it is exported to ONNX, converted to OpenVINO, run in FP32, BF16 or INT8, and checked against the native model before it is timed. This section describes that pipeline, the gates a configuration must pass, and the processor and instruction-set limits used to approximate edge hardware.
 
 \subsection{From checkpoint to compiled model}
 
