@@ -654,7 +654,7 @@ The studies were run in this order, and each design used what the previous study
 \section{Detectors}
 \label{sec:m_models}
 
-An object detector is a neural network that takes an image and returns, for every object it finds, a bounding box, a class label and a confidence score (Section~\ref{sec:rw_detection_task}). In this thesis the detectors are the objects of study: every compression method in Section~\ref{sec:m_compression} is applied to a detector, and every accuracy and latency figure in Chapter~\ref{ch:results} is measured on one. Each detector is trained either for the 80 COCO classes or for a single class, \emph{grape bunch}.
+An object detector is a neural network that takes an image and, for every object it finds, returns a bounding box, a class label, and a confidence score (Section~\ref{sec:rw_detection_task}). In this thesis, the detectors are the objects of study: every compression method in Section~\ref{sec:m_compression} is applied to a detector, and every accuracy and latency figure in Chapter~\ref{ch:results} is measured on one. Each detector is trained either for the 80 COCO classes or for a single class, \emph{grape bunch}.
 
 \subsection{Dense models}
 
@@ -693,7 +693,6 @@ All COCO experiments start from the official COCO-pretrained checkpoints. The WG
 
 \section{Data}
 \label{sec:m_data}
-
 The thesis uses three datasets: COCO 2017 as generic data with 80 classes, and two vineyard datasets for the case study, GrapeMOTS for the long-range search stage and WGISD for the close-range approach stage. Each dataset is divided into subsets with fixed roles, for training, for selecting models and settings, and for the final evaluation, and the final evaluation data are kept separate from the data used for training and selection. This section describes these subsets, why the two vineyard datasets were chosen and how they were split.
 
 \subsection{COCO subsets}
@@ -853,7 +852,6 @@ on dev1000, for AP or for AP on small objects. The ratio becomes unstable when t
 
 \section{Deployment pipeline and hardware}
 \label{sec:m_deployment}
-
 Accuracy and latency are measured on the deployed model rather than on the PyTorch checkpoint used in training, because export, the number format and the processor can all change both. Every model therefore passes through the same pipeline: it is exported to ONNX, converted to OpenVINO, run in FP32, BF16 or INT8, and checked against the native model before it is timed. This section describes that pipeline, the gates a configuration must pass, and the processor and instruction-set limits used to approximate edge hardware.
 
 \subsection{From checkpoint to compiled model}
@@ -956,7 +954,7 @@ The bootstrap captures uncertainty due to the choice of test images, but not due
 \subsection{Freezing and test reads}
 \label{sec:m_reads}
 
-Each test set was read under a written protocol. On COCO, the 49-arm shortlist was frozen, val2017 was read once, and the shortlist was then timed once. On WGISD, 132 arms (44 models in FP32, BF16 and INT8), their IR hashes, their confidence thresholds and the contrasts to be computed were frozen, and the official test set was read once, by a single evaluation job. Two days later, one additional read was made under a separately declared protocol, to compare with a published WGISD result under its training conditions (all 242 images, 300 epochs, final weights). This read is reported as a secondary analysis and does not replace the primary one. After it the test set was closed, and all further WGISD questions were answered by cross-validation.
+A test set gives an unbiased estimate of how a model performs on new data only if nothing in the evaluation was chosen after looking at it. If models, thresholds or comparisons are changed after test results have been seen, even with good intentions, the test set becomes part of model selection, and the reported accuracy and the differences between models become optimistic. To prevent this, every choice that could affect a test result was fixed and recorded (\emph{frozen}) before the test set was read, and the number of reads was kept to a minimum. Each test set was read under a written protocol. On COCO, the 49-arm shortlist was frozen, val2017 was read once, and the shortlist was then timed once. On WGISD, 132 arms (44 models in FP32, BF16 and INT8), their IR hashes, their confidence thresholds and the contrasts to be computed were frozen, and the official test set was read once, by a single evaluation job. Two days later, one additional read was made under a separately declared protocol, to compare with a published WGISD result under its training conditions (all 242 images, 300 epochs, final weights). This read is reported as a secondary analysis and does not replace the primary one. After it the test set was closed, and all further WGISD questions were answered by cross-validation.
 
 \subsection{Cross-family check: D-FINE}
 \label{sec:m_dfine}
@@ -993,7 +991,7 @@ Table~\ref{tab:r_coco_dense} and Figure~\ref{fig:r_coco_formats} show the four d
 \begin{table}[H]
 \centering
 \small
-\caption[Dense COCO models by number format and instruction set]{Dense models on COCO val2017: accuracy (AP, mAP50-95) and latency by number format and instruction-set mode. ``Full'' is the unrestricted Xeon 6520P with AMX. INT8 is the NNCF mixed preset. Exclusive node, median of five round medians; the round spread was at most 3.3\,\%.}
+\caption[Dense COCO models by number format and instruction set]{Dense models on COCO val2017: accuracy (AP, mAP50-95) and latency by number format and instruction-set mode. ``Full'' is the unrestricted Xeon 6520P with AMX. INT8 is the NNCF mixed preset. Exclusive node, median of five round medians; the round spread was at most 3.3\,\%. Bold marks the three results discussed in the text: BF16 latency, the lowest in every row; INT8 latency under the AVX2-VNNI cap, lower than FP32 latency on the unrestricted CPU; and the higher AP of each nano and small pair, which is YOLO26 in every format.}
 \label{tab:r_coco_dense}
 \begin{tabular}{l r r r r r r r r}
 \hline
@@ -1001,10 +999,10 @@ Table~\ref{tab:r_coco_dense} and Figure~\ref{fig:r_coco_formats} show the four d
 Model & FP32 & BF16 & INT8 & FP32 & BF16 & INT8 & INT8 & INT8 \\
  & & & & full & full & full & AVX2-VNNI & AVX2 \\
 \hline
-YOLO26n & 40.19 & 40.18 & 39.60 & 19.13 & 11.23 & 15.63 & 17.30 & 20.06 \\
-YOLO11n & 38.60 & 38.56 & 38.01 & 20.73 & 11.13 & 15.19 & 17.82 & 21.12 \\
-YOLO26s & 47.70 & 47.72 & 46.85 & 43.82 & 16.28 & 20.82 & 32.18 & 42.52 \\
-YOLO11s & 45.86 & 45.82 & 45.17 & 44.04 & 15.95 & 19.46 & 31.87 & 42.56 \\
+YOLO26n & \textbf{40.19} & \textbf{40.18} & \textbf{39.60} & 19.13 & \textbf{11.23} & 15.63 & \textbf{17.30} & 20.06 \\
+YOLO11n & 38.60 & 38.56 & 38.01 & 20.73 & \textbf{11.13} & 15.19 & \textbf{17.82} & 21.12 \\
+YOLO26s & \textbf{47.70} & \textbf{47.72} & \textbf{46.85} & 43.82 & \textbf{16.28} & 20.82 & \textbf{32.18} & 42.52 \\
+YOLO11s & 45.86 & 45.82 & 45.17 & 44.04 & \textbf{15.95} & 19.46 & \textbf{31.87} & 42.56 \\
 \hline
 \end{tabular}
 \end{table}
@@ -1018,13 +1016,13 @@ YOLO11s & 45.86 & 45.82 & 45.17 & 44.04 & 15.95 & 19.46 & 31.87 & 42.56 \\
 {\footnotesize Source: own work.}
 \end{figure}
 
-First, \emph{on a CPU with AMX, BF16 is the fastest format for every model}, and it costs no accuracy: the BF16-FP32 difference is at most 0.05 AP and no bootstrap interval excludes zero. BF16 is 1.7--1.9 times faster than FP32 for the nano models and 2.7--2.8 times faster for the small models. INT8 is \emph{slower} than BF16 on this CPU, by a factor of 1.22--1.39 at four threads and 1.13--1.25 at one thread, and it costs 0.59--0.85 AP for the dense models (for example $-0.85$ [$-1.06$, $-0.65$] for YOLO26s). The profiling runs showed that it is the AMX INT8 path, not INT8 as such, that is slow here: with AMX disabled and AVX-512 VNNI enabled, INT8 YOLO26n ran faster than with AMX.
+First, \textbf{on a CPU with AMX, BF16 is the fastest format for every model}, and it costs no accuracy: the BF16-FP32 difference is at most 0.05 AP and no bootstrap interval excludes zero. BF16 is 1.7-1.9 times faster than FP32 for the nano models and 2.7-2.8 times faster for the small models. INT8 is \emph{slower} than BF16 on this CPU, by a factor of 1.22-1.39 at four threads and 1.13-1.25 at one thread, and it costs 0.59-0.85 AP for the dense models (for example $-0.85$ [$-1.06$, $-0.65$] for YOLO26s). The profiling runs showed that it is the AMX INT8 path, not INT8 as such, that is slow here: with AMX disabled and AVX-512 VNNI enabled, INT8 YOLO26n ran faster than with AMX.
 
-Second, \emph{without AMX, INT8 becomes the fast format}. Under the AVX2-VNNI cap, the edge proxy of this thesis, INT8 runs at 0.72--0.90 of the latency of FP32 on the \emph{unrestricted} CPU, and the earlier development-data runs, which also timed FP32 under the caps, measured INT8 at 0.43--0.63 of the capped FP32 latency at four threads. Without VNNI (plain AVX2), INT8 is no faster than unrestricted FP32 (0.97--1.05). The INT8 accuracy is the same in all modes (within 0.03 AP in the VNNI modes and 0.12 AP under AVX2), because the same quantised model is executed. The \emph{performance} preset of NNCF, which quantises activations symmetrically, failed its accuracy gate under AVX2 on all four models, losing 13.4, 6.1, 4.7 and 1.3 AP on development data for YOLO26n, YOLO26s, YOLO11n and YOLO11s; the mixed preset was unaffected. This is why the mixed preset was used throughout.
+Second, \textbf{without AMX, INT8 becomes the fast format}. Under the AVX2-VNNI cap, the edge proxy of this thesis, INT8 runs at 0.72-0.90 of the latency of FP32 on the \emph{unrestricted} CPU, and the earlier development-data runs, which also timed FP32 under the caps, measured INT8 at 0.43-0.63 of the capped FP32 latency at four threads. Without VNNI (plain AVX2), INT8 is no faster than unrestricted FP32 (0.97-1.05). The INT8 accuracy is the same in all modes (within 0.03 AP in the VNNI modes and 0.12 AP under AVX2), because the same quantised model is executed. The \emph{performance} preset of NNCF, which quantises activations symmetrically, failed its accuracy gate under AVX2 on all four models, losing 13.4, 6.1, 4.7 and 1.3 AP on development data for YOLO26n, YOLO26s, YOLO11n and YOLO11s; the mixed preset was unaffected. This is why the mixed preset was used throughout.
 
-Third, \emph{YOLO26 is more accurate than YOLO11 at the same size and latency}. YOLO26s is 1.83 AP [+1.39, +2.28] above YOLO11s in FP32, and the difference holds in every format and mode (+1.60 to +1.90). On dev1000 the order was reversed (YOLO11s was 0.24 AP higher): all models were 6.8--10.4 AP more accurate on dev1000 than on val2017, because the pretrained checkpoints had seen those images, and the optimism differed between the families. This is the clearest example in the thesis of why decisions were confirmed on data the models had not seen.
+Third, \textbf{YOLO26 is more accurate than YOLO11 at the same size and latency}. YOLO26s is 1.83 AP [+1.39, +2.28] above YOLO11s in FP32, and the difference holds in every format and mode (+1.60 to +1.90). On dev1000 the order was reversed (YOLO11s was 0.24 AP higher): all models were 6.8-10.4 AP more accurate on dev1000 than on val2017, because the pretrained checkpoints had seen those images, and the optimism differed between the families. This is the clearest example in the thesis of why decisions were confirmed on data the models had not seen.
 
-Two further deployment options were measured on development data. The NMS-free one-to-one head of YOLO26 ran at 0.94--0.95 of the latency of the graph with embedded NMS, but lost 0.48 (YOLO26n) and 0.90 AP (YOLO26s). Reducing the input of the nano models from 640 to 480~px saved 19--20\,\% of BF16 latency at four threads for a loss of 3.7--4.3 AP.
+Two further deployment options were measured on development data. The NMS-free one-to-one head of YOLO26 ran at 0.94-0.95 of the latency of the graph with embedded NMS, but lost 0.48 (YOLO26n) and 0.90 AP (YOLO26s). Reducing the input of the nano models from 640 to 480~px saved 19-20\,\% of BF16 latency at four threads for a loss of 3.7-4.3 AP.
 
 \subsection{Pruning and recovery on development data}
 \label{sec:r_coco_pruning}
@@ -1201,9 +1199,10 @@ YOLO26s & 1280 & FP32 & 38.66 & 392.3 & 190.5 & 6.48 & 16.17 \\
 YOLO26s & 1280 & INT8 & 10.78 & 379.4 & 95.1 & 6.04 & 14.49 \\
 \hline
 \end{tabular}
+
 \end{table}
 
-The test score is computed over boxes, so it is dominated by the normally lit NoPathPlanning\_2, which holds 77\,\% of the test boxes; the low accuracy is not only a consequence of the backlit test video. Doubling the input to 1280~px raised test mAP50-95 from about 4 to about 6.5 for both models, at 2.3--3.3 times the latency. The small model was not better than the nano model on the test videos. At confidence 0.25 and IoU 0.5, the nano INT8 model at 1280~px found 21.2\,\% of the test bunches and the small one 14.8\,\%. Quantisation preserved the already low accuracy (the largest loss was 0.44 points, YOLO26s at 1280~px) and cut stored size by about two thirds to three quarters; as on COCO, it \emph{increased} the memory of the nano model (+14.4\,\% at 640~px).
+The test score is computed over boxes, so it is dominated by the normally lit NoPathPlanning\_2, which holds 77\,\% of the test boxes; the low accuracy is not only a consequence of the backlit test video. Doubling the input to 1280~px raised test mAP50-95 from about 4 to about 6.5 for both models, at 2.3--3.3 times the latency. The small model was not better than the nano model on the test videos. At confidence 0.25 and IoU 0.5, the nano INT8 model at 1280~px found 21.2\,\% of the test bunches and the small one 14.8\,\%. Quantisation preserved the already low accuracy (the largest loss was 0.44 points, YOLO26s at 1280~px) and cut stored size by about two-thirds to three-quarters; as on COCO, it \emph{increased} the memory of the nano model (+14.4\,\% at 640~px).
 
 \paragraph{Is it the pixel size?} The input-size sweep on WGISD (Figure~\ref{fig:r_wgisd_sweep} in the next section) allows a rough comparison at equal object size. At a median bunch size of about 23--26~px, WGISD validation accuracy was 37--43 mAP50-95, while GrapeMOTS test accuracy was 6.4--6.5; at 12--13~px it was 10--16 against 3.8--4.1. The comparison mixes datasets, splits and training resolutions, so it bounds the effect rather than measuring it. Pixel size explains part of the failure; generalisation to unseen rows, lighting and campaigns explains the rest.
 
@@ -1249,6 +1248,7 @@ YOLO26n & 58.55 & 88.11 & 90.29 & 79.88 & 84.77 \\
 YOLO26s & 59.24 & 87.14 & 89.99 & 78.24 & 83.70 \\
 \hline
 \end{tabular}
+
 \end{table}
 
 The pruned and distilled YOLO26s (59.16), which is within 0.1 points of the most accurate models of this thesis on the test set (YOLO26s+KD(s) 59.22 and YOLO26s at 1280~px 59.24), is \emph{statistically indistinguishable} from GrapeUL-YOLO on mAP50-95 and lower on mAP50: its 95\,\% interval contains the published 57.6 on mAP50-95 and lies just below the published 91.2 on mAP50. The published values are single runs without uncertainty, and the training protocols differ (Section~\ref{sec:r_wgisd_matched}).
@@ -1292,9 +1292,9 @@ The COCO levels were pruned from the dense seed-42 WGISD models: YOLO26s to P20 
 {\footnotesize Source: own work.}
 \end{figure}
 
-On validation, pruned+KD reached 58.53 $\pm$ 0.15 (YOLO26s-P20) and $56.76 \pm 0.44$ (YOLO11s-P30), against 55.11 $\pm$ 0.96 and 53.80 $\pm$ 0.65 for pruned+FT and 57.30 and 56.46 for the dense seed-42 parents. The extra-training control, the unpruned model trained for another 100 epochs, did not improve on its parent, so the distillation gain is not an effect of longer training. Measured against the dense nano--small line, both pruned+KD models were \emph{above} the line in all five precision and ISA configurations (by +1.87 to +2.44 for YOLO26s-P20 and +2.06 to +3.57 for YOLO11s-P30), while pruned+FT lay on it (in one YOLO11s configuration below it). This was the opposite of the COCO result.
+On validation, pruned+KD reached $58.53 \pm 0.15$ (YOLO26s-P20) and $56.76 \pm 0.44$ (YOLO11s-P30), against $55.11 \pm 0.96$ and $53.80 \pm 0.65$ for pruned+FT and 57.30 and 56.46 for the dense seed-42 parents. The extra-training control, the unpruned model trained for another 100 epochs, did not improve on its parent, so the distillation gain is not an effect of longer training. Measured against the dense nano--small line, both pruned+KD models were \emph{above} the line in all five precision and ISA configurations (by +1.87 to +2.44 for YOLO26s-P20 and +2.06 to +3.57 for YOLO11s-P30), while pruned+FT lay on it (in one YOLO11s configuration below it). This was the opposite of the COCO result.
 
-The dense-distillation control changed this reading. Distilling the dense models, each small model from itself and each nano model from the small model of its family, lifted validation accuracy by 1.4--1.8 points for the nano models and 0.8--1.4 points for the small models; YOLO26s+KD(s) reached 58.73 $\pm$ 0.27, slightly above YOLO26s-P20+KD. Against the line through the \emph{distilled} dense models, pruned+KD kept only a small margin at seed~42 (+0.29 to +0.93 for YOLO26s-P20 and +0.51 to +1.74 for YOLO11s-P30), of the same order as the seed variation. Most of the apparent pruning gain was therefore a distillation gain. Under BF16 with AMX the pruned models were only 2--8\,\% faster than the dense small models, because the latency gap between the nano and small models is itself small in this setting.
+The dense-distillation control changed this reading. Distilling the dense models, each small model from itself and each nano model from the small model of its family, lifted validation accuracy by 1.4-1.8 points for the nano models and 0.8-1.4 points for the small models; YOLO26s+KD(s) reached 58.73 $\pm$ 0.27, slightly above YOLO26s-P20+KD. Against the line through the \emph{distilled} dense models, pruned+KD kept only a small margin at seed~42 (+0.29 to +0.93 for YOLO26s-P20 and +0.51 to +1.74 for YOLO11s-P30), of the same order as the seed variation. Most of the apparent pruning gain was therefore a distillation gain. Under BF16 with AMX the pruned models were only 2-8\,\% faster than the dense small models, because the latency gap between the nano and small models is itself small in this setting.
 
 \subsection{The confirmatory test read}
 \label{sec:r_wgisd_testread}
@@ -1331,6 +1331,7 @@ Pruned+KD vs distilled dense line & +0.82 [+0.21, +1.44] & +1.13 [+0.29, +1.96] 
 Pruned+KD vs distilled dense line, AVX2-VNNI & +1.20 [+0.62, +1.82] & +1.33 [+0.42, +2.23] \\
 \hline
 \end{tabular}
+
 \end{table}
 
 Four results follow. First, \emph{pruned+KD equals the self-distilled dense small model}: the difference is $-0.06$ (YOLO26) and $-0.16$ (YOLO11), with intervals that contain zero, at 2--23\,\% lower latency depending on format and mode. Second, \emph{distillation, not pruning, carries the effect}: distillation lifted the dense YOLO26s by 2.07 points (57.2 to 59.2), pruned+FT lay 1.7--1.9 points below the dense small model, and extra training did not help: it left YOLO26s unchanged ($-0.38$ [$-1.34$, $+0.60$]) and significantly lowered YOLO11s ($-1.75$ [$-2.84$, $-0.80$]). The effect of pruning itself is the difference between pruned+FT and this control, which received the same 100 extra epochs: $-1.35$ [$-2.46$, $-0.22$] for YOLO26s-P20 and $-0.17$ [$-1.13$, $+0.83$] for YOLO11s-P30. For YOLO11s almost all of the pruned+FT deficit is therefore explained by the extra training rather than by pruning. For YOLO11s the distillation gain (+0.83) was smaller and its interval touched zero. Third, \emph{distillation into the nano models did not transfer to the test set} (+0.70 and $-0.13$, both not significant), although it had looked like +1.4 to +1.8 points on validation. The low end of the distilled dense line therefore stayed where it was, while pruned+KD reached small-model accuracy. As a result, pruned+KD lies above both the plain and the distilled dense line in every format and ISA mode, and every interval excludes zero; the margin over the distilled line is +0.6 to +1.7 points. Against the plain line every lower bound is at least +0.50, so these verdicts also meet the COCO standard. Against the distilled line the lower bounds range from +0.01 to +0.77, so there the verdict \emph{above} rests on the point estimates, with intervals that exclude zero but not always the margin (Section~\ref{sec:m_stats}). Fourth, the shrinking of the nano distillation gain between validation and test shows the optimism of selecting the best of 100 epochs on 49 images, which is the reason the test set was read only once.
@@ -1361,6 +1362,7 @@ YOLO26s-P20+KD(m) & 54.04 & 53.93 & 55.46 & 55.48 \\
 YOLO26m & 55.01 & 54.97 & 56.01 & 55.93 \\
 \hline
 \end{tabular}
+
 \end{table}
 
 \begin{figure}[H]
@@ -1439,7 +1441,7 @@ Table~\ref{tab:r_regime} summarises the effect of each lever in the three data r
 \small
 \caption[Effect of each lever in the three data regimes]{Effect of each lever in the three data regimes (mAP50-95 points; ``line'' is the dense nano--small line of the family, Section~\ref{sec:m_decision}). Test: WGISD official test set; CV: grouped cross-validation.}
 \label{tab:r_regime}
-\begin{tabular}{L{0.2\textwidth} L{0.24\textwidth} L{0.3\textwidth} L{0.16\textwidth}}
+\begin{tabular}{p{0.2\textwidth} p{0.24\textwidth} p{0.3\textwidth} p{0.16\textwidth}}
 \hline
 Lever & COCO (12,000 adaptation images) & WGISD close view (193--195 training images) & GrapeMOTS far view \\
 \hline
@@ -1455,6 +1457,7 @@ Input shape (4:3) & -- & No accuracy cost, 7--25\,\% faster & -- \\
 Long training without checkpoint selection & -- & $-2.4$ to $-2.9$ (test) & Memorisation of the training videos \\
 \hline
 \end{tabular}
+
 \end{table}
 
 The central observation is that the same pruning and distillation recipe, applied to the same architectures with the same code, gives opposite verdicts on COCO and on WGISD. The controls show where the difference comes from. On WGISD, distillation lifted the dense small model as much as the pruned one, and pruning without distillation did not beat right-sizing; pruning merely removed latency at a cost in accuracy that distillation then repaid. A plausible interpretation is that distillation pays off when the training signal, not the capacity of the model, limits accuracy. With about two hundred training images, a teacher trained on the same data acts as a regulariser, and a moderately pruned small model keeps enough capacity to use that signal. The nano model does not appear to have that capacity: distillation into it did not transfer to the test set or to the held-out folds. The fact that a same-size teacher was better than a larger and more accurate one is consistent with this reading, since a teacher of the same architecture provides targets the student can match. On COCO, with 12,000 adaptation images that the pretrained models had already seen, there was little such slack, and the pruned models never recovered enough accuracy to beat the dense ladder.
@@ -1486,11 +1489,15 @@ In the vineyard case study the two mission stages behaved very differently. On G
 
 For compression, WGISD gave the opposite verdict to COCO. A YOLO26s pruned by 20\,\% and distilled from its dense parent lay above the line between the dense nano and small models on the official test set and was more accurate than the dense YOLO26s by 2.0 points. The control experiments showed where this gain came from. Distilling the dense YOLO26s from itself improved it by the same amount (2.1 points), the pruned and the self-distilled dense model were statistically indistinguishable, pruning without distillation made the small model worse, and training the dense model for longer did not help (for YOLO11s it lowered accuracy). The improvement was therefore caused by distillation, and pruning only contributed the latency saving. Distillation did not help the nano models, and a teacher of the same size as the student was better than a larger and more accurate one. The grouped cross-validation, which did not reuse the test set, confirmed these results. At the rectangular 480$\times$640 input, the pruned and distilled YOLO26s scored 4.4 mAP50-95 points above YOLO26n on pooled out-of-fold FP32 predictions. Their fold-0 graphs had similar end-to-end latency in BF16 on the unrestricted Xeon (23.9 and 24.0~ms, respectively). A likely explanation for the difference between the two datasets is that distillation helps when the amount of training data, and not the capacity of the model, limits accuracy: with about two hundred training images a teacher trained on the same data acts as a regulariser, and a moderately pruned small model still has the capacity to benefit from it.
 
-These results lead to concrete recommendations for the vineyard mission. For the approach stage, the pruned and distilled YOLO26s at 480$\times$640 reached 55.5 mAP50-95 in FP32 on the 242 pooled out-of-fold images. End-to-end latency for the fold-0 graph was 23.9~ms in BF16 on the unrestricted Xeon and 35.0~ms in INT8 under the AVX2-VNNI cap. If accuracy takes priority, increasing the input to 736$\times$960 raised pooled FP32 mAP50-95 to 57.2 for the pruned and distilled YOLO26s, the highest value measured, and to 57.0 for the self-distilled dense YOLO26s. At this input, the dense YOLO26s fold-0 graph took 43.7~ms end to end in BF16 on the unrestricted Xeon. The pruned graph was not timed at this input; at the two smaller inputs it was 6--7\,\% faster than the dense small model in BF16, so it is the expected choice once its latency has been confirmed. For the search stage no tested configuration is sufficient, and better training data, covering more lighting conditions and recordings, together with a higher effective resolution, must come before any compression. More generally, the number format should be chosen according to the instruction set of the target processor, every compressed model should be compared with the next smaller dense model and with a different input size, and on small datasets a dense model should first be distilled from itself before pruning is considered. Comparisons with published results on WGISD also showed the importance of selecting the checkpoint on a held-out validation set: training for longer and keeping the final weights lowered the test accuracy of every model by 2.4--2.9 points.
+These results lead to concrete recommendations for the vineyard mission. For the approach stage, the pruned and distilled YOLO26s at 480$\times$640 reached 55.5 mAP50-95 in FP32 on the 242 pooled out-of-fold images. End-to-end latency for the fold-0 graph was 23.9~ms in BF16 on the unrestricted Xeon and 35.0~ms in INT8 under the AVX2-VNNI cap. If accuracy takes priority, increasing the input to 736$\times$960 raised pooled FP32 mAP50-95 to 57.2 for the pruned and distilled YOLO26s, the highest value measured, and to 57.0 for the self-distilled dense YOLO26s. At this input, the dense YOLO26s fold-0 graph took 43.7~ms end to end in BF16 on the unrestricted Xeon. The pruned graph was not timed at this input; at the two smaller inputs it was 6--7\,\% faster than the dense small model in BF16, so it is the expected choice once its latency has been confirmed. For the search stage no tested configuration is sufficient, and better training data, covering more lighting conditions and recordings, together with a higher effective resolution, must come before any compression. More generally, the number format should be chosen according to the instruction set of the target processor, every compressed model should be compared with the next smaller dense model and with a different input size, and on small datasets a dense model should first be distilled from itself before pruning is considered. Comparisons with published results on WGISD also showed the importance of selecting the checkpoint on a held-out validation set: training for longer and keeping the final weights lowered the test accuracy of every model by 2.4-2.9 points.
+
+
+The broader conclusion is that the effectiveness of compression techniques depends on the task, the data and, above all, the processor on which the model runs. Techniques such as pruning, distillation and quantisation are often presented as generally applicable ways of making a model faster, but their benefit becomes visible only when a compressed model is compared with the alternatives that require no compression at all. Measured in this way, on a modern CPU the right choice of model size, number format and input often matters more than modifying the network itself, while distillation remains a valuable tool for small, specialised datasets such as those common in agricultural applications. Making deep learning models efficient enough to run locally on small devices is essential for applications such as autonomous vineyard drones, and the methods and evaluation protocol developed in this thesis are intended as a step towards choosing such models on the basis of measurements rather than assumptions.
+
+\subsection{Future Work}
 
 Several directions remain open. The experiments were carried out on a single processor, and the restricted instruction set reproduces only the instruction set of an edge processor, not its memory system, clock frequency or power limits, so the measurements should be repeated on real edge hardware, such as a low-power x86 processor, an ARM board or an embedded GPU. The proposed explanation of the difference between COCO and WGISD could be tested directly by distilling the dense small COCO models and by repeating the WGISD study with training sets of increasing size. For the search stage, a split of GrapeMOTS that also takes lighting into account, native-resolution tiling and new recordings under varied illumination would be needed. The cross-family check with the transformer-based detector D-FINE, which deployed cleanly on the CPU but was about six points less accurate than YOLO26n on one fold, could be extended to all folds and to the larger D-FINE-S model. Other pruning criteria, feature-based distillation, lower bit widths and energy measurements on battery-powered hardware were outside the scope of this work and are natural next steps.
 
-The broader conclusion is that the effectiveness of compression techniques depends on the task, the data and, above all, the processor on which the model runs. Techniques such as pruning, distillation and quantisation are often presented as generally applicable ways of making a model faster, but their benefit becomes visible only when a compressed model is compared with the alternatives that require no compression at all. Measured in this way, on a modern CPU the right choice of model size, number format and input often matters more than modifying the network itself, while distillation remains a valuable tool for small, specialised datasets such as those common in agricultural applications. Making deep learning models efficient enough to run locally on small devices is essential for applications such as autonomous vineyard drones, and the methods and evaluation protocol developed in this thesis are intended as a step towards choosing such models on the basis of measurements rather than assumptions.
 
 
 
