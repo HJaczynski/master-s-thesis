@@ -268,6 +268,63 @@ Preparation of scripts for installation of necessary dependencies that are requi
 \thispagestyle{empty}
 % IF YOU HAVE EVEN QUANTITY OD PAGES OF TOC, THEN REMOVE IT OR ADD \null\newpage FOR DOUBLE BLANK PAGE BEFORE INTRODUCTION
 
+\chapter*{List of abbreviations}
+\addcontentsline{toc}{chapter}{List of abbreviations}
+\markboth{List of abbreviations}{}
+{\linespread{1.15}\selectfont
+\begin{description}\setlength{\itemsep}{0pt}
+\item[AMX] Advanced Matrix Extensions (Intel matrix instructions for BF16 and INT8)
+\item[AP] average precision; on COCO, mAP50-95
+\item[AVX2, AVX-512] Advanced Vector Extensions with 256-bit and 512-bit registers
+\item[BCE] binary cross-entropy
+\item[BF16] 16-bit brain floating point
+\item[BN] batch normalisation
+\item[CIoU] complete intersection over union
+\item[CNN] convolutional neural network
+\item[COCO] Common Objects in Context dataset
+\item[CPU] central processing unit
+\item[CV] cross-validation
+\item[DETR] detection transformer
+\item[DFL] distribution focal loss
+\item[EMA] exponential moving average
+\item[F1] harmonic mean of precision and recall
+\item[FLOPs] floating-point operations
+\item[FP16, FP32] 16-bit and 32-bit floating point
+\item[FT] plain fine-tuning, without distillation
+\item[GMAC] $10^9$ multiply--accumulate operations
+\item[GPU] graphics processing unit
+\item[INT8] 8-bit integer
+\item[IoU] intersection over union
+\item[IR] intermediate representation (OpenVINO model format)
+\item[ISA] instruction set architecture
+\item[KD] knowledge distillation
+\item[KL] Kullback--Leibler
+\item[LD] localisation distillation
+\item[MAC] multiply--accumulate operation
+\item[mAP] mean average precision
+\item[mAP50, mAP50-95] mAP at IoU 0.5, and averaged over IoU 0.50:0.05:0.95
+\item[MHA] multi-head attention
+\item[NAS] neural architecture search
+\item[NMS] non-maximum suppression
+\item[NNCF] Neural Network Compression Framework
+\item[ONNX] Open Neural Network Exchange
+\item[P, R] precision, recall
+\item[P$x$] pruning level with a target reduction of $x$\,\% of the MACs (e.g.\ P20)
+\item[PTQ] post-training quantisation
+\item[QAT] quantisation-aware training
+\item[RAM] random-access memory
+\item[ReLU] rectified linear unit
+\item[SGD] stochastic gradient descent
+\item[SIMD] single instruction, multiple data
+\item[TF32] TensorFloat-32
+\item[UAV] unmanned aerial vehicle
+\item[ViT] vision transformer
+\item[VNNI] Vector Neural Network Instructions
+\item[WGISD] Embrapa Wine Grape Instance Segmentation Dataset
+\end{description}
+}
+\thispagestyle{empty}
+
 
 % -------------------- THE BODY OF THE THESIS --------------------------------
 
@@ -784,12 +841,12 @@ WGISD & 300 & 4,431 & 193/49/58 (single split); 5 grouped folds over the 242 tra
 \section{Training and compression methods}
 \label{sec:m_compression}
 
-Compression changes a trained model, and the compressed model usually has to be trained again to recover its accuracy. How this retraining is done can affect the result as much as the compression method itself. This section therefore first gives the training recipes, which are shared by the compressed models and their controls, and then describes the three compression methods, structured pruning, knowledge distillation and quantisation, and how their settings were chosen.
+Compression changes a trained model, and the compressed model usually needs retraining to recover its accuracy. How this retraining is done can affect the result as much as the compression method itself. This section therefore first gives the training recipes, which are shared by the compressed models and their controls, and then describes the three compression methods, structured pruning, knowledge distillation and quantisation, and how their settings were chosen.
 
 \subsection{Training recipes}
 \label{sec:m_recipes}
 
-A training recipe is the set of settings used to train a model: the number of epochs, the learning rate, the batch size, the augmentation and the rule for choosing the final checkpoint. The datasets differ in size and in how much of them the pretrained models have already seen, so a separate recipe was used for COCO, WGISD and GrapeMOTS. Within a dataset, arms that are compared with each other were trained with the same recipe, so that a difference between them comes from the method being compared and not from the training.
+A training recipe is the set of settings used to train a model: the number of epochs, the learning rate, the batch size, the augmentation and the rule for choosing the final checkpoint. The datasets differ in size and in how much of them the pretrained models have already seen, so separate recipes were used for COCO, WGISD and GrapeMOTS. Within a dataset, arms that are compared with each other were trained with the same recipe, so any difference between them reflects the method being compared rather than the training.
 
 \paragraph{COCO.} The recovery runs after pruning, both with plain fine-tuning and with distillation, use one recipe: 30 epochs on adaptation12000 at 640~px, batch 64 (188 steps per epoch, 5,640 steps in total), SGD with momentum 0.9 and weight decay $5\cdot10^{-4}$, a cosine learning-rate schedule to 0.1 of the initial value without warm-up, and the default Ultralytics augmentation. The initial learning rate and the treatment of batch-normalisation (BN) statistics were chosen on holdout500 from a grid of five settings, using a YOLO26s model pruned to P30; the chosen setting was a learning rate of $10^{-3}$ with BN statistics updated during training. The final-epoch exponential moving average (EMA) of the weights is used, without early stopping or best-epoch selection, so that dev1000 is never used during training.
 
@@ -844,6 +901,7 @@ The teacher runs in evaluation mode on the same augmented batch as the student. 
 \label{sec:m_quant}
 
 Quantisation runs a model with numbers of lower precision, which can make inference faster and, for INT8, the model file smaller, but may cost accuracy (Section~\ref{sec:rw_quantisation}). Three variants were compared, in increasing order of effort: BF16, which only changes the precision used at run time; post-training INT8, which needs a small calibration set; and quantisation-aware training, which retrains the model with simulated INT8. Comparing them shows whether the extra effort of each variant pays off on a given processor.
+
 
 \paragraph{BF16.} BF16 needs no conversion. The FP32 OpenVINO model is compiled with the BF16 inference-precision hint, and the runtime executes supported layers in BF16 on hardware that has native BF16 instructions (AMX on the processor used here; Sections~\ref{sec:rw_quantisation} and~\ref{sec:rw_cpu}).
 
@@ -929,6 +987,7 @@ Accuracy is reported as mAP50-95 (the COCO average precision, averaged over IoU 
 
 Latency on a CPU varies from run to run, because of model compilation, caching, changes of clock frequency and other processes on the machine, so a single measurement can be misleading. The procedure below makes latencies comparable between configurations: each configuration starts from the same state, the first and slower runs are discarded, and the median is used because occasional outliers do not affect it. Memory is measured as well, because it is the memory used while running, and not the size of the model file, that decides whether a model fits on a small device.
 
+
 Latency is measured at batch size one in a fresh process for each configuration. Each process compiles the model, runs 20 warm-up images, and then runs three passes over a fixed set of images, recording each image's time. The median of the recorded times is the result of that process. This is repeated in several rounds, and the reported latency is the median of the round medians. On COCO the order of the configurations was shuffled in every round. The round-to-round spread of each configuration is reported to show measurement stability.
 
 Two scopes of latency are used. \emph{Network} latency covers the inference call only, including the NMS embedded in the graph. \emph{End-to-end} latency also covers preprocessing and the conversion of the outputs into detections. On COCO it excludes JPEG decoding; the vineyard timing workers record end-to-end latency both with and without JPEG decoding, and Chapter~\ref{ch:results} states which value each table uses.
@@ -958,8 +1017,10 @@ The straight line assumes that operating points between the two dense models can
 
 \subsection{Statistics}
 \label{sec:m_stats}
-
 A difference between two models measured on a finite test set depends partly on which images happen to be in that set; on the 58 WGISD test images, a difference of about one point can arise by chance. To judge whether a difference is real, each comparison is therefore reported with a confidence interval rather than as a single number. Uncertainty in accuracy is estimated with a paired image bootstrap~\cite{Efron1993Bootstrap}. Test images are resampled with replacement $B = 1000$ times, the same resampled image sets are used for every model, and mAP is recomputed for each model on each resample. A difference between two models, or a line gap, is then evaluated on every resample, and the 2.5th and 97.5th percentiles give its 95\,\% confidence interval. Latency is held fixed in the bootstrap; its uncertainty is reported separately as the round spread. On COCO the basic (reflected) interval was also computed as a sensitivity check. Fixed random seeds were used for the resampling. The verdicts of Section~\ref{sec:m_decision} use the point estimates; the intervals show how firmly they are supported, and this depends mainly on the number of test images. With the 5,000 images of val2017 the COCO intervals are narrow enough to lie entirely beyond the 0.5-point margin. With the 58 WGISD test images they are two to three times wider, so on WGISD it is reported whether an interval excludes zero, and a verdict whose interval crosses the margin is weaker evidence than a COCO verdict.
+
+
+Uncertainty in accuracy is estimated with a paired image bootstrap~\cite{Efron1993Bootstrap}. Test images are resampled with replacement $B = 1000$ times, the same resampled image sets are used for every model, and mAP is recomputed for each model on each resample. A difference between two models, or a line gap, is then evaluated on every resample, and the 2.5th and 97.5th percentiles give its 95\,\% confidence interval. Latency is held fixed in the bootstrap; its uncertainty is reported separately as the round spread. On COCO the basic (reflected) interval was also computed as a sensitivity check. Fixed random seeds were used for the resampling. The verdicts of Section~\ref{sec:m_decision} use the point estimates; the intervals show how firmly they are supported, and this depends mainly on the number of test images. With the 5,000 images of val2017 the COCO intervals are narrow enough to lie entirely beyond the 0.5-point margin. With the 58 WGISD test images they are two to three times wider, so on WGISD it is reported whether an interval excludes zero, and a verdict whose interval crosses the margin is weaker evidence than a COCO verdict.
 
 The bootstrap captures uncertainty due to the choice of test images, but not due to training. On COCO a single training seed was used. On the WGISD single split every model was trained with three seeds; each resample averages the three seeds, and seed-to-seed spread is reported as well. In cross-validation the predictions of the five held-out folds are pooled into one out-of-fold set of 242 images before scoring, and the number of folds in which a difference has the same sign is reported as a second, fold-level view of consistency.
 
@@ -970,8 +1031,10 @@ A test set gives an unbiased estimate of how a model performs on new data only i
 
 \subsection{Cross-family check: D-FINE}
 \label{sec:m_dfine}
-
 All main detectors in this thesis are YOLO models, so the findings could be specific to one design. D-FINE, a transformer-based detector (Section~\ref{sec:rw_detr}), was therefore added as a limited check of whether the deployment pipeline and the conclusions carry over to a different family. To limit its cost, the check was planned in two stages, and the second, full comparison was to be run only if the first passed predefined gates. The D-FINE experiment followed a protocol written before any training. Stage~1 trained D-FINE-N on fold~0 and stopped the branch if any of four gates failed: the export to ONNX or OpenVINO failed; the OpenVINO FP32 accuracy differed from native PyTorch by more than 1.0 AP; BF16 did not execute; or D-FINE-N was slower than the fold-0 YOLO26s graph timed in the same job (BF16, no ISA cap, 640$\times$640, end to end). Accuracy against the YOLO26 models, INT8 and capped latency, and the 480$\times$640 input were reported but not gated. D-FINE was trained with its stock recipe (AdamW, learning rate $10^{-4}$, $5\cdot10^{-5}$ for the backbone, batch 16, mixed precision), except that its best-on-validation reload and EMA-decay search were disabled because the held-out fold must not select anything. The epoch budget (60, 120 or 180) was chosen on an inner split that excluded fold~0. Stage~2, a full five-fold comparison including D-FINE-S, was planned only if stage~1 passed all gates and was not run before the experimental deadline.
+
+
+The D-FINE experiment followed a protocol written before any training. Stage~1 trained D-FINE-N on fold~0 and stopped the branch if any of four gates failed: the export to ONNX or OpenVINO failed; the OpenVINO FP32 accuracy differed from native PyTorch by more than 1.0 AP; BF16 did not execute; or D-FINE-N was slower than the fold-0 YOLO26s graph timed in the same job (BF16, no ISA cap, 640$\times$640, end to end). Accuracy against the YOLO26 models, INT8 and capped latency, and the 480$\times$640 input were reported but not gated. D-FINE was trained with its stock recipe (AdamW, learning rate $10^{-4}$, $5\cdot10^{-5}$ for the backbone, batch 16, mixed precision), except that its best-on-validation reload and EMA-decay search were disabled because the held-out fold must not select anything. The epoch budget (60, 120 or 180) was chosen on an inner split that excluded fold~0. Stage~2, a full five-fold comparison including D-FINE-S, was planned only if stage~1 passed all gates and was not run before the experimental deadline.
 
 % \section{Deviations from the plan}
 % \label{sec:m_deviations}
@@ -1531,62 +1594,6 @@ The broader conclusion is that the effectiveness of compression techniques depen
 
 
 % ----------------------- LIST OF SYMBOLS AND ABBREVIATIONS ------------------
-\chapter*{List of abbreviations}
-\addcontentsline{toc}{chapter}{List of abbreviations}
-\markboth{List of abbreviations}{}
-{\linespread{1.15}\selectfont
-\begin{description}\setlength{\itemsep}{0pt}
-\item[AMX] Advanced Matrix Extensions (Intel matrix instructions for BF16 and INT8)
-\item[AP] average precision; on COCO, mAP50-95
-\item[AVX2, AVX-512] Advanced Vector Extensions with 256-bit and 512-bit registers
-\item[BCE] binary cross-entropy
-\item[BF16] 16-bit brain floating point
-\item[BN] batch normalisation
-\item[CIoU] complete intersection over union
-\item[CNN] convolutional neural network
-\item[COCO] Common Objects in Context dataset
-\item[CPU] central processing unit
-\item[CV] cross-validation
-\item[DETR] detection transformer
-\item[DFL] distribution focal loss
-\item[EMA] exponential moving average
-\item[F1] harmonic mean of precision and recall
-\item[FLOPs] floating-point operations
-\item[FP16, FP32] 16-bit and 32-bit floating point
-\item[FT] plain fine-tuning, without distillation
-\item[GMAC] $10^9$ multiply--accumulate operations
-\item[GPU] graphics processing unit
-\item[INT8] 8-bit integer
-\item[IoU] intersection over union
-\item[IR] intermediate representation (OpenVINO model format)
-\item[ISA] instruction set architecture
-\item[KD] knowledge distillation
-\item[KL] Kullback--Leibler
-\item[LD] localisation distillation
-\item[MAC] multiply--accumulate operation
-\item[mAP] mean average precision
-\item[mAP50, mAP50-95] mAP at IoU 0.5, and averaged over IoU 0.50:0.05:0.95
-\item[MHA] multi-head attention
-\item[NAS] neural architecture search
-\item[NMS] non-maximum suppression
-\item[NNCF] Neural Network Compression Framework
-\item[ONNX] Open Neural Network Exchange
-\item[P, R] precision, recall
-\item[P$x$] pruning level with a target reduction of $x$\,\% of the MACs (e.g.\ P20)
-\item[PTQ] post-training quantisation
-\item[QAT] quantisation-aware training
-\item[RAM] random-access memory
-\item[ReLU] rectified linear unit
-\item[SGD] stochastic gradient descent
-\item[SIMD] single instruction, multiple data
-\item[TF32] TensorFloat-32
-\item[UAV] unmanned aerial vehicle
-\item[ViT] vision transformer
-\item[VNNI] Vector Neural Network Instructions
-\item[WGISD] Embrapa Wine Grape Instance Segmentation Dataset
-\end{description}
-}
-\thispagestyle{empty}
 
 
 % ----------------------------  LIST OF FIGURES --------------------------------
