@@ -61,7 +61,7 @@ The four studies are summarised in Table 3.1 (Section 3.1) of the thesis.
 | Paired image-level bootstrap CIs | `final_boot_20261106/` | `reports/final-bootstrap-ci-20261106.csv`, `reports/final-bootstrap-summary-20261106.md` |
 | Deployed size and streaming memory | `deployment_audit_20261107/`, `deployment_memory_20261107/` | `results/deployment-audit-20261107/`, `results/deployment-memory-20261107/`, `reports/deployment-*.md` |
 
-The `frontier_gap` rows in `reports/final-bootstrap-ci-20261106.csv` use the first frontier definition, built per family with the number formats pooled. Table 4.3 of the thesis instead reports gaps to the corrected frontier: the upper concave envelope of all dense models of both families, in the same number format and instruction-set mode. This correction changes no conclusion. All compressed arms remain below the frontier under both definitions.
+The `frontier_gap` rows in `reports/final-bootstrap-ci-20261106.csv` use the first frontier definition, built per family with the number formats pooled. Table A2.2 of the thesis instead reports gaps to the corrected frontier: the upper concave envelope of all dense models of both families, in the same number format and instruction-set mode. This correction changes no conclusion. All compressed arms remain below the frontier under both definitions.
 
 ### S2 — Long-range search: GrapeMOTS (Section 4.2; RQ3)
 
@@ -84,7 +84,7 @@ All WGISD code is in `code/wgisd_study_20261110/`:
 | `test-runtime/` | Single read of the official test set; paired bootstrap contrasts | `results/wgisd-test-20261113/`, `reports/wgisd-study-results-2026-11-13.md` |
 | `full-runtime/` | Secondary protocol-matched run (all 242 training images, 300 epochs) for the comparison with GrapeUL-YOLO | `reports/DEVIATION-secondary-read-2026-11-13.md`, `reports/wgisd-grapeul-matched-2026-11-15.md` |
 | `cv/`, `cv-runtime/` (folds `f0`–`f4`, `oof-runtime/`) | 5-fold grouped cross-validation: model size, teacher size, input size and shape; pooled out-of-fold AP | `results/wgisd-cv-20261113/`, `reports/wgisd-architecture-cv-2026-11-13.md` |
-| `dfine-runtime/` | D-FINE-N cross-family check (Section 4.4) | `reports/dfine-protocol-2026-11-15.md`, `reports/dfine-gonogo-fold0-2026-11-16.md` |
+| `dfine-runtime/` | D-FINE-N cross-family check (Section A2.9) | `reports/dfine-protocol-2026-11-15.md`, `reports/dfine-gonogo-fold0-2026-11-16.md` |
 
 Published WGISD baselines used for comparison are in `reports/wgisd-published-baselines-2026-11-09.{md,csv}`.
 
